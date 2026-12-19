@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f4e9c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Daily English"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily English check</title>
+<meta name="claude:search" content="A daily English test in six sections: questions on vocabulary and idioms, a reading passage, grammar, spelling, listening and speaking. New questions every day with instant feedback and short explanations; missed questions come back for review. Listening and spelling use spoken audio, and the speaking section transcribes your voice and gives corrections. Looks like a marked exercise book with a blue cover band and yellow highlighter.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, encouraging and clear
+   IDEA a marked exercise book with five coloured section tabs: blue cover band, one question per page, yellow highlighter and ticks
+   PICTURE the live question card, large, under section tabs that fill as each part is finished
+   COLOUR white paper, cobalt cover #2340d8, highlighter #ffe14d, tick green and pen red for results only
+   TYPE Lexend for headings and questions, Inter for text, IBM Plex Sans Arabic for Arabic notes
+   LAYOUT cover band with title, stats and tabs; card below in one 760px column; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1330);--ink:light-dark(#141a3a,#eef0ff);--mute:light-dark(#5a6283,#a9b0d6);--line:light-dark(#dfe3f3,#2b3263);--card:light-dark(#ffffff,#171c42);--cob:#2340d8;--cobd:light-dark(#1a31ab,#8ea0ff);--hi:#ffe14d;--ok:light-dark(#178a4c,#4fd48c);--okbg:light-dark(#e3f6ea,#12352a);--no:light-dark(#d23a2f,#ff7a70);--nobg:light-dark(#fde8e6,#3d1a22);--soft:light-dark(#f3f5fd,#1d2350)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.q{font-family:Lexend,Inter,sans-serif;letter-spacing:-.02em}
+.cover{background:var(--cob);color:#fff;padding:clamp(22px,4vw,40px) max(5vw,16px) clamp(54px,6vw,72px)}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+.meta{display:flex;gap:18px;font-size:15px;color:#dbe1ff;flex-wrap:wrap}
+.meta b{color:#fff;font:600 22px/1 Lexend,sans-serif;display:block}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:22px}
+.tab{font:600 14px/1.2 Lexend,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.22);border-radius:10px;padding:9px 8px 8px;text-align:start;cursor:pointer;min-height:58px}
+.tab small{display:block;font:500 12px Inter,sans-serif;color:#dbe1ff;margin-top:3px}
+.tab.on{background:#fff;color:var(--cob);border-color:#fff}.tab.on small{color:#4a5aa8}
+.tab.fin{border-color:var(--hi)}
+.tab .ar{color:inherit;opacity:.8;font-size:12px;margin:0;text-align:start}
+.dots{display:flex;gap:4px;margin-top:6px}.dot{flex:1;height:5px;border-radius:3px;background:rgba(127,140,200,.35)}
+.dot.r{background:#2fbf71}.dot.f{background:#f5b93a}.dot.w{background:#ff6f64}
+main{padding:0 max(5vw,16px) 48px;margin-top:-40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,36px);box-shadow:0 2px 0 var(--line)}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--cobd);background:var(--soft);border-radius:999px;padding:3px 12px;margin-bottom:12px}
+.tag.rev{background:var(--hi);color:#3a3000}
+.q{font-size:clamp(21px,3.4vw,27px);line-height:1.3;margin:0 0 20px;font-weight:600}
+.q mark{background:linear-gradient(transparent 55%,var(--hi) 55%);color:inherit;padding:0 2px}
+.opts{display:grid;gap:10px}
+.opt{font:500 17px/1.4 Inter,sans-serif;text-align:start;padding:13px 16px;min-height:50px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--cob)}
+.opt.sel{border-color:var(--cob);background:var(--soft)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--no);background:var(--nobg)}
+.opt:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+input.fill,textarea{font:500 18px Inter,sans-serif;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;width:min(100%,520px);background:var(--card);color:var(--ink)}
+textarea{width:100%;min-height:110px;font-size:16px;resize:vertical}
+.build{min-height:58px;border:1.5px dashed var(--line);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{font:500 17px Inter,sans-serif;padding:9px 14px;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.tile:disabled{opacity:.25;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.row.tight{margin:0 0 16px}
+.btn{font:600 16px Lexend,sans-serif;padding:12px 24px;min-height:48px;border-radius:10px;border:0;background:var(--cob);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--cobd);border:1.5px solid var(--line)}
+.btn.play{background:var(--hi);color:#2a2300}
+.btn.rec{background:var(--no)}
+.fb{margin-top:20px;border-radius:10px;padding:14px 16px;font-size:16px}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--nobg)}.fb.info{background:var(--soft)}
+.fb strong{display:block;font-family:Lexend,sans-serif;margin-bottom:2px}
+.ar{font-family:"IBM Plex Sans Arabic",sans-serif;direction:rtl;text-align:right;color:var(--mute);margin-top:6px;font-size:15px}
+.script{background:var(--soft);border-radius:10px;padding:12px 16px;margin:0 0 16px;font-size:16px}
+.script p{margin:4px 0}
+.target{font:600 clamp(22px,3.6vw,28px)/1.4 Lexend,sans-serif;margin:0 0 16px}
+.target span{border-radius:4px;padding:0 2px}.target .hit{background:var(--okbg);color:var(--ok)}.target .miss{background:var(--nobg);color:var(--no)}
+.heard{color:var(--mute);font-style:italic;min-height:1.5em}
+.big{font:700 clamp(56px,11vw,88px)/1 Lexend,sans-serif;letter-spacing:-.03em}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 32px;align-items:center}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.track i{display:block;height:100%;background:var(--cob)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+h2{font-size:22px;margin:30px 0 10px}
+h3{font-size:19px;margin:0 0 8px}
+.mist{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.mist li{border-left:4px solid var(--no);padding:6px 0 6px 12px}
+.mist .c{color:var(--ok);font-weight:600}
+.part{border-top:1px solid var(--line);padding-top:22px;margin-top:26px}
+.timer{font:700 30px Lexend,sans-serif;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.chips span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;max-width:520px}
+.cal div{aspect-ratio:1;border-radius:4px;background:var(--soft)}
+.cal .d1{background:color-mix(in srgb,var(--cob) 35%,var(--soft))}.cal .d2{background:color-mix(in srgb,var(--cob) 70%,var(--soft))}.cal .d3{background:var(--cob)}
+.small{font-size:14px;color:var(--mute)}
+.wk{display:flex;gap:3px;margin-top:6px}.wk i{font:600 10px/16px Inter,sans-serif;font-style:normal;width:16px;height:16px;border-radius:4px;text-align:center;background:rgba(255,255,255,.18);color:#dbe1ff}.wk i.on{background:var(--hi);color:#2a2300}.wk i.now{outline:1.5px dashed var(--hi);outline-offset:-1.5px}
+.streakmsg{margin:0 0 18px}
+#arch{margin-top:28px}
+.hist{display:grid;gap:8px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto 4em;gap:12px;align-items:center;font:500 16px Inter,sans-serif;text-align:start;padding:12px 16px;min-height:50px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.hrow span:nth-child(2){color:var(--mute);font-size:14px}
+.hrow b{text-align:right;font-family:Lexend,sans-serif;font-variant-numeric:tabular-nums}
+.hrow.on{border-color:var(--cob);background:var(--soft)}
+.passage{background:var(--soft);border-radius:12px;padding:14px 18px;margin:0 0 20px;font-size:17px;line-height:1.65}
+.passage summary{font:600 19px Lexend,sans-serif;cursor:pointer;padding:4px 0}
+.passage p{margin:8px 0 0}
+.vw{font-weight:600;background:linear-gradient(transparent 60%,var(--hi) 60%);color:inherit}
+@media(max-width:600px){.res{grid-template-columns:1fr}.tabs{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}.tab{padding:7px 5px;font-size:12.5px;min-height:54px}.tab small{font-size:11px}.cal{gap:3px}.bar{grid-template-columns:6.5em minmax(0,1fr) 2.6em}}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="cover"><div class="wrap">
+  <div class="top">
+    <div><h1>Daily English check</h1><div id="date" style="color:#dbe1ff;margin-top:6px"></div></div>
+    <div class="meta"><div><b id="streak">0</b>day streak<div class="wk" id="wk" aria-label="Last 7 days"></div></div><div><b id="best">0</b>best streak</div><div><b id="revn">0</b>to review</div></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+</div></header>
+<main><div class="wrap"><div id="daybar"></div><section class="card" id="card" aria-live="polite"></section><section id="arch"></section>
+<p class="small" style="margin-top:14px">Six sections every day, built from your classes with Richard (Sessions 1 to 16 and the grammar guide): questions, reading, grammar, spelling, listening and speaking. A new set appears each day at midnight, and questions you miss come back for review. Listening and spelling play audio; speaking listens to you and gives feedback where your browser allows it. Every test is saved under My tests at the bottom of the page.</p></div></main>
+<script>
+{
+// [id, category, type, prompt, data, explanation, arabic]; mc/fix options: correct FIRST (shuffled on screen)
+const BANK=[
+['g1','Grammar','mc','My manager ___ every report before Friday.',['checks','check','checking','is check'],'He / she / it + verb + s: he checks, she plays, it works.','مع he / she / it نضيف s للفعل في المضارع البسيط.'],
+['g2','Grammar','mc','I ___ to improve my English.',['want','\'m want','am want','wants'],'Use I + verb directly. Never "I\'m want" or "I\'m see".','لا تجمع am مع فعل آخر: I want وليس I\'m want.'],
+['g3','Grammar','mc','Which sentence is correct?',['My mother is a caring person.','My mother she is a caring person.','My mother is caring person.','My mother she caring person.'],'Don\'t add a pronoun after the noun, and use a + adjective + noun.','لا تكرر الضمير بعد الاسم: My mother is... وليس My mother she is...'],
+['g4','Grammar','mc','He is ___.',['smart','a smart','the smart','a smart a'],'Adjective alone takes no article: He is smart. But: He is a smart person.','الصفة وحدها بدون a، أما صفة + اسم فتأخذ a.'],
+['g5','Grammar','mc','She is ___.',['an honest person','honest person','a honest person','honest a person'],'"Honest" starts with a vowel sound (the h is silent), so we say an honest person.','نستخدم an قبل الصوت المتحرك، وحرف h في honest لا يُلفظ.'],
+['g6','Grammar','mc','I enjoy ___ in the morning.',['walking','to walk','walk','walked'],'Enjoy, finish, avoid and mind are followed by -ing.','بعد enjoy / finish / avoid / mind يأتي الفعل بـ ing.'],
+['g7','Grammar','mc','We decided ___ the meeting to Monday.',['to move','moving','move','moved'],'Want, decide and plan are followed by to + verb.','بعد want / decide / plan يأتي to + الفعل.'],
+['g8','Grammar','mc','Do you mind ___ for five minutes?',['waiting','to wait','wait','waited'],'Mind + -ing: Do you mind waiting?','بعد mind يأتي الفعل بـ ing.'],
+['g9','Grammar','mc','If I ___ more time, I would work out every day.',['had','have','will have','would have'],'Imaginary situation: If + past, would + verb.','الشرط الافتراضي: If + ماضٍ ثم would + فعل.'],
+['g10','Grammar','mc','If I eat this, I ___ sick.',['will get','would get','got','get will'],'Real situation: If + present, will + verb.','الشرط الحقيقي: If + مضارع ثم will + فعل.'],
+['g11','Grammar','mc','She should ___ to the doctor.',['go','to go','goes','going'],'Can, could, will, would, should + base verb, with no "to".','بعد can / should / will... يأتي الفعل مجرداً بدون to.'],
+['g12','Grammar','mc','You can ___ me tomorrow.',['call','to call','calling','calls'],'Modal + base verb: can call, will see, should go.','بعد can يأتي الفعل مجرداً.'],
+['g13','Grammar','mc','I finished university eight years ___.',['ago','before','since','past'],'Time + ago for the past: 3 years ago, 5 months ago.','نستخدم ago بعد المدة للحديث عن الماضي.'],
+['g14','Grammar','mc','My son ___ ten years old.',['is','has','have','is having'],'Age uses be: He is ten years old. Not "has ten years".','العمر يُعبَّر عنه بـ is وليس has.'],
+['g15','Grammar','mc','I go ___ after work.',['home','to home','to the home','at home'],'Go home, with no "to" and no "the".','نقول go home بدون to.'],
+['g16','Grammar','mc','I go ___ three times a week.',['to the gym','gym','to gym','the gym'],'Go to the gym, go to the mosque, go to the supermarket.','نقول go to the gym مع to و the.'],
+['g17','Grammar','mc','My children go ___ by bus.',['to school','to the school','school','at school'],'Go to school / go to church / go to work, with no "the" when you go for the usual purpose.','go to school بدون the عندما نذهب للدراسة.'],
+['g18','Grammar','mc','I usually wake up ___ 6 o\'clock.',['at','in','on','by'],'At + clock time: at 6, at noon, at night.','at مع الساعة.'],
+['g19','Grammar','mc','I take a shower ___ the morning.',['in','at','on','by'],'In the morning / in the afternoon / in the evening, but at night.','in the morning لكن at night.'],
+['g20','Grammar','mc','We ___ breakfast together every Friday.',['have','take','do','drink'],'Have breakfast / lunch / dinner.','نقول have breakfast.'],
+['g21','Grammar','mc','I like having eggs ___ breakfast.',['for','in','on','at'],'Have something for breakfast.','نقول eggs for breakfast.'],
+['g22','Grammar','mc','I work ___ quality and compliance.',['in','as','like','at the'],'Work in + a field; work as + a job title.','work in + المجال، work as + المسمى الوظيفي.'],
+['g23','Grammar','mc','Yesterday I ___ to send the certificate.',['forgot','forget','forgotten','forgetted'],'Past simple of forget is forgot.','ماضي forget هو forgot.'],
+['g24','Grammar','mc','Online shopping is ___ than shopping in person.',['easier','more easy','easy','most easy'],'Short adjectives: easy, easier, the easiest.','الصفة القصيرة تأخذ er للمقارنة.'],
+['g25','Grammar','mc','I ___ shopping in person, but now I\'m used to shopping online.',['used to like','am used to like','use to liked','was used like'],'Used to + verb = a past habit. Be used to + -ing = something normal for you now.','used to + فعل = عادة في الماضي، be used to + ing = معتاد عليه الآن.'],
+['g26','Grammar','mc','I am used to ___ up early.',['waking','wake','woke','be wake'],'Be used to + -ing.','بعد be used to يأتي الفعل بـ ing.'],
+['g27','Grammar','mc','When we arrived, our plans ___ apart.',['fell','fall','fallen','falled'],'Fall apart, past: fell apart.','ماضي fall هو fell.'],
+['g28','Grammar','mc','I have known him ___ I was 18.',['since','for','from','ago'],'Since + a starting point; for + a period (for ten years).','since + نقطة البداية، for + المدة.'],
+['g29','Grammar','mc','I ___ visited Baghdad yet.',['haven\'t','didn\'t','don\'t','wasn\'t'],'Present perfect with yet: I haven\'t visited it yet.','مع yet نستخدم present perfect.'],
+['g30','Grammar','mc','She always gives me good ___.',['advice','advise','advices','advising'],'Advice is the noun (uncountable). Advise is the verb.','advice اسم، advise فعل.'],
+['g31','Grammar','mc','My mother always ___ me to stay calm.',['advises','advice','advices','advise'],'Advise is the verb, and with "my mother" it takes -s.','advise فعل، ومع my mother يأخذ s.'],
+['g32','Grammar','mc','I gave ___ advice to my colleagues.',['a lot of','many','an','a'],'Advice is uncountable: a lot of advice, a piece of advice. Not "many advices".','advice غير معدود: a lot of advice.'],
+['g33','Grammar','mc','If he hadn\'t waited for me, he ___ lost.',['would have gotten','would get','will get','had gotten'],'Past regret: If + had + past participle, would have + past participle.','للحديث عن الماضي غير الواقع: would have + التصريف الثالث.'],
+['g34','Grammar','mc','I agree ___ what Richard said.',['with','to','on','about'],'Agree with someone / with what someone said.','نقول agree with.'],
+['g35','Grammar','mc','What does "punctual" ___?',['mean','means','meaning','is mean'],'After does, the verb has no -s: What does it mean?','بعد does يأتي الفعل بدون s.'],
+['g36','Grammar','mc','He ___ eat breakfast at home.',['doesn\'t','don\'t','isn\'t','not'],'He / she / it: doesn\'t + verb.','مع he نستخدم doesn\'t.'],
+['g37','Grammar','mc','___ your son like his school?',['Does','Do','Is','Are'],'Question with he / she / it: Does + subject + verb?','السؤال مع he / she يبدأ بـ Does.'],
+['g38','Grammar','mc','There ___ a lot of pollution in big cities.',['is','are','have','has'],'Pollution is uncountable, so: there is.','pollution غير معدود فنستخدم is.'],
+['g39','Grammar','mc','I\'m interested ___ Islamic history.',['in','on','at','about'],'Interested in.','نقول interested in.'],
+['g40','Grammar','mc','Older people are often afraid ___ making mistakes.',['of','from','about','to'],'Afraid of + noun or -ing.','نقول afraid of وليس afraid from.'],
+['g41','Grammar','mc','It depends ___ the situation.',['on','of','from','in'],'Depend on.','نقول depends on.'],
+['g42','Grammar','mc','I\'m good ___ solving problems.',['at','in','on','with'],'Good at + -ing.','نقول good at.'],
+['g43','Grammar','mc','Prices ___ a lot this year.',['have gone up','has gone up','are go up','gone up'],'Plural subject + have + past participle.','prices جمع فنستخدم have.'],
+['x1','Grammar','fix','Fix the mistake: "I\'m want to work six hours."',['I want to work six hours.','I am want to work six hours.','I wants to work six hours.','I\'m wanting work six hours.'],'I + verb. Remove "am".','احذف am: I want.'],
+['x2','Grammar','fix','Fix the mistake: "He wake up at six."',['He wakes up at six.','He waking up at six.','He is wake up at six.','He wake ups at six.'],'He + verb + s.','مع he نضيف s.'],
+['x3','Grammar','fix','Fix the mistake: "My children go to the school by bus."',['My children go to school by bus.','My children goes to school by bus.','My children go school by bus.','My children going to school by bus.'],'Go to school, with no "the".','go to school بدون the.'],
+['x4','Grammar','fix','Fix the mistake: "I have to go gym."',['I have to go to the gym.','I have to go to gym.','I have to going gym.','I have go to the gym.'],'Go to the gym.','go to the gym.'],
+['x5','Grammar','fix','Fix the mistake: "She can speaks English."',['She can speak English.','She cans speak English.','She can to speak English.','She can speaking English.'],'Modal + base verb, no -s.','بعد can فعل مجرد.'],
+['x6','Grammar','fix','Fix the mistake: "My brother he lives in Kuwait."',['My brother lives in Kuwait.','My brother he live in Kuwait.','My brother is live in Kuwait.','He my brother lives in Kuwait.'],'Don\'t repeat the subject with a pronoun.','لا تكرر الفاعل بضمير.'],
+['x7','Grammar','fix','Fix the mistake: "I enjoy to swim."',['I enjoy swimming.','I enjoy swim.','I\'m enjoy swimming.','I enjoys swimming.'],'Enjoy + -ing.','enjoy + ing.'],
+['x8','Grammar','fix','Fix the mistake: "I want playing football."',['I want to play football.','I want play football.','I\'m want to play football.','I wanting to play football.'],'Want + to + verb.','want + to + فعل.'],
+['x9','Grammar','fix','Fix the mistake: "I have 35 years."',['I am 35 years old.','I have 35 years old.','I am 35 years.','I\'m have 35 years.'],'Age: I am ... years old.','العمر: I am ... years old.'],
+['x10','Grammar','fix','Fix the mistake: "I saw him before five months."',['I saw him five months ago.','I saw him since five months.','I have seen him five months ago.','I saw him ago five months.'],'Period + ago, at the end.','المدة ثم ago في النهاية.'],
+['x11','Grammar','fix','Fix the mistake: "Kids not understand this."',['Kids don\'t understand this.','Kids doesn\'t understand this.','Kids not understanding this.','Kids aren\'t understand this.'],'Negative present: don\'t + verb (doesn\'t with he / she / it).','النفي: don\'t + فعل.'],
+['x12','Grammar','fix','Fix the mistake: "The supplier didn\'t sent the certificate."',['The supplier didn\'t send the certificate.','The supplier don\'t sent the certificate.','The supplier not sent the certificate.','The supplier didn\'t sending the certificate.'],'After didn\'t, use the base verb: didn\'t send.','بعد didn\'t يأتي الفعل مجرداً.'],
+['f1','Grammar','fill','She ___ (work) eight hours a day.',['works'],'She + verb + s: works.','مع she نضيف s.'],
+['f2','Grammar','fill','If I ___ (have) money, I would buy a house.',['had'],'If + past, would + verb.','الشرط الافتراضي: If + ماضٍ.'],
+['f3','Grammar','fill','I signed up for an English course a month ___.',['ago'],'A month ago.','نقول a month ago.'],
+['f4','Vocabulary','fill','Two of my brothers live ___. (in another country)',['abroad'],'Live abroad = live in another country.','abroad = في الخارج.'],
+['f5','Grammar','fill','I avoid ___ (drive) in the city centre.',['driving'],'Avoid + -ing.','بعد avoid يأتي ing.'],
+['f6','Grammar','fill','We plan ___ (visit) my parents in the summer.',['to visit'],'Plan + to + verb.','بعد plan يأتي to + فعل.'],
+['f7','Grammar','fill','My son ___ (go) to school by bus yesterday.',['went'],'Past simple of go: went.','ماضي go هو went.'],
+['f8','Grammar','fill','My son ___ (not / like) vegetables.',['doesn\'t like','does not like'],'He / she: doesn\'t + base verb.','مع he: doesn\'t + فعل مجرد.'],
+['f9','Phrases','fill','Can you explain the ___ of this word?',['meaning'],'The noun is meaning; the verb is mean.','meaning اسم، mean فعل.'],
+['f10','Vocabulary','fill','I\'m never late. I\'m very p________.',['punctual'],'Punctual = always on time.','punctual = ملتزم بالمواعيد.'],
+['f11','Vocabulary','fill','Money doesn\'t grow on ___.',['trees'],'Money doesn\'t grow on trees = money is hard to earn.','المال لا يأتي بسهولة.'],
+['f12','Vocabulary','fill','I trust my ___ feeling. (my instinct)',['gut'],'Gut feeling = instinct.','gut feeling = الحدس.'],
+['o1','Sentences','order','Build the sentence.','I enjoy shopping with my son','Enjoy + -ing.'],
+['o2','Sentences','order','Build the sentence.','My brother is twenty years old','Age with "is", ending in "years old".'],
+['o3','Sentences','order','Build the sentence.','If I had more time, I would travel','If + past, would + verb.'],
+['o4','Sentences','order','Build the sentence.','She doesn\'t drink coffee at night','Doesn\'t + base verb.'],
+['o5','Sentences','order','Build the sentence.','We don\'t see eye to eye on this','See eye to eye = agree.'],
+['o6','Sentences','order','Build the question.','How do you say this in English?','Question order: How + do + you + verb.'],
+['o7','Sentences','order','Build the sentence.','I have known him since university','Have known + since + a starting point.'],
+['o8','Sentences','order','Build the sentence.','I usually take the bus to work','Frequency words go before the main verb.'],
+['o9','Sentences','order','Build the sentence.','I go to the gym after work','Go to the gym.'],
+['o10','Sentences','order','Build the question.','Could you send me the updated certificate?','Polite request: Could you + verb.'],
+['o11','Sentences','order','Build the sentence.','I finished school ten years ago','Period + ago at the end.'],
+['o12','Sentences','order','Build the question.','What does this word mean?','What + does + subject + base verb.'],
+['v1','Idioms','mc','"We don\'t <mark>see eye to eye</mark> on this." This means:',['We don\'t agree.','We can\'t see clearly.','We are very close.','We are angry forever.'],'See eye to eye = agree.','= نتفق في الرأي (هنا: لا نتفق).'],
+['v2','Idioms','mc','"I often <mark>butt heads</mark> with my brother." This means:',['We argue or disagree a lot.','We play together.','We look the same.','We work together.'],'Butt heads = argue, clash.','= نتجادل كثيراً.'],
+['v3','Idioms','mc','"Children sometimes <mark>take their parents for granted</mark>." This means:',['They don\'t appreciate them, because they assume they will always be there.','They take money from them.','They agree with everything they say.','They visit them every day.'],'Take for granted = not value someone or something.','= لا يقدّرونهم.'],
+['v4','Idioms','mc','"My sister is my <mark>shoulder to cry on</mark>." This means:',['She comforts me when I have problems.','She cries a lot.','She is taller than me.','She makes me sad.'],'A shoulder to cry on = someone who comforts you.','= من يواسيني.'],
+['v5','Idioms','mc','"I <mark>get along</mark> well with my colleagues." This means:',['I have a good relationship with them.','I walk with them.','I leave work with them.','I compete with them.'],'Get along with = have a good relationship.','= علاقتي جيدة معهم.'],
+['v6','Idioms','mc','"My friend and I are like <mark>two peas in a pod</mark>." This means:',['We are very similar.','We are very different.','We argue a lot.','We eat together.'],'Two peas in a pod = very alike.','= متشابهان جداً.'],
+['v7','Idioms','mc','"They <mark>tied the knot</mark> last year." This means:',['They got married.','They had an argument.','They moved house.','They started a business.'],'Tie the knot = get married.','= تزوّجا.'],
+['v8','Idioms','mc','"Lying is a <mark>red flag</mark>." This means:',['It is a warning sign.','It is a good quality.','It is illegal.','It is a national symbol.'],'Red flag = warning sign. Green flag = good sign.','= علامة تحذير.'],
+['v9','Idioms','mc','"The new car <mark>cost an arm and a leg</mark>." This means:',['It was very expensive.','It was cheap.','It was dangerous.','It was very fast.'],'Cost an arm and a leg = very expensive.','= غالٍ جداً.'],
+['v10','Vocabulary','mc','"I <mark>splurged</mark> on a new laptop." This means:',['I spent a lot of money on something I wanted.','I saved money for it.','I sold it.','I fixed it.'],'Splurge = spend a lot on a treat.','= صرفت مبلغاً كبيراً.'],
+['v11','Vocabulary','mc','A <mark>frugal</mark> person is someone who:',['is careful with money and avoids waste.','spends all their salary.','is very rich.','never pays for anything.'],'Frugal = careful with money (positive). Stingy = unwilling to give (negative).','frugal = مقتصد (إيجابي).'],
+['v12','Vocabulary','mc','A <mark>stingy</mark> person is someone who:',['doesn\'t like spending or giving money.','gives money to the poor.','is always late.','works very hard.'],'Stingy = mean with money (negative).','stingy = بخيل.'],
+['v13','Vocabulary','mc','Which word means "always on time"?',['punctual','frustrated','approachable','naive'],'Punctual.','punctual = دقيق في المواعيد.'],
+['v14','Vocabulary','mc','"Can we <mark>reschedule</mark> the audit?" This means:',['change it to a different time or date','cancel it forever','make it longer','do it again'],'Reschedule = move to another time.','= تغيير الموعد.'],
+['v15','Vocabulary','mc','"After work I <mark>run errands</mark>." This means:',['I do small jobs, like shopping or going to the bank.','I go running.','I work extra hours.','I make mistakes.'],'Run errands = do small tasks outside the home.','= أقضي حاجات ومشاوير.'],
+['v16','Vocabulary','mc','"When my manager asked me, I <mark>blushed</mark>." This means:',['My face turned red because I was embarrassed.','I answered quickly.','I got angry.','I laughed loudly.'],'Blush = your cheeks turn red.','= احمرّ وجهي خجلاً.'],
+['v17','Vocabulary','mc','"You have to <mark>set boundaries</mark> with people." This means:',['decide clear limits on what you accept from them','build a wall','stop talking to everyone','make new friends'],'Set boundaries = set limits.','= تضع حدوداً.'],
+['v18','Idioms','mc','"I usually <mark>follow my gut</mark>." This means:',['I trust my feeling or instinct.','I eat a lot.','I follow other people.','I think for a long time.'],'Follow your gut = trust your instinct.','= أتّبع حدسي.'],
+['v19','Idioms','mc','"She <mark>thinks outside the box</mark>." This means:',['She thinks in a creative, new way.','She likes working outdoors.','She doesn\'t think much.','She works alone.'],'Think outside the box = think creatively.','= تفكر بطريقة إبداعية.'],
+['v20','Vocabulary','mc','"My son says I <mark>nag</mark> him." This means:',['I keep asking or complaining about the same thing.','I help him a lot.','I ignore him.','I praise him.'],'Nag = keep repeating requests or complaints.','= ألحّ عليه.'],
+['v21','Idioms','mc','"Diabetes <mark>runs in the family</mark>." This means:',['It is common in the family, often passed down.','The family runs a clinic.','Nobody in the family has it.','The family exercises a lot.'],'Run in the family = common among relatives.','= وراثي في العائلة.'],
+['v22','Idioms','mc','"On holiday I like to <mark>go with the flow</mark>." This means:',['I relax and accept things as they happen.','I plan every detail.','I go swimming.','I travel by boat.'],'Go with the flow = be relaxed, not plan everything.','= أترك الأمور تمشي.'],
+['v23','Vocabulary','mc','A <mark>light packer</mark> is someone who:',['travels with very few things','carries heavy bags','works in a factory','never travels'],'Light packer vs heavy packer.','= يسافر بحقيبة خفيفة.'],
+['v24','Vocabulary','mc','Travelling in the <mark>off-season</mark> means travelling when:',['there are fewer tourists and prices are usually lower','the weather is perfect','schools are closed','hotels are full'],'Off-season vs peak season.','= خارج الموسم.'],
+['v25','Vocabulary','mc','A <mark>gap year</mark> is:',['a year off, usually between school and university','a year at a new job','the last year of school','a year with no holidays'],'Gap year = a break year.','= سنة انقطاع.'],
+['v26','Vocabulary','mc','"I <mark>catch up</mark> with my friend every month." This means:',['We talk to share our latest news.','We run together.','We argue.','We work together.'],'Catch up = talk about what is new.','= نتبادل الأخبار.'],
+['v27','Vocabulary','mc','"We <mark>grew apart</mark>." This means:',['We became less close over time.','We grew taller.','We moved to the same city.','We became best friends.'],'Grow apart = slowly lose closeness.','= تباعدنا مع الوقت.'],
+['v28','Idioms','mc','"Don\'t judge a book by its cover" means:',['Don\'t judge people by how they look.','Don\'t read old books.','Always trust first impressions.','Books are expensive.'],'Look deeper than appearance.','لا تحكم من المظهر.'],
+['v29','Idioms','mc','"What goes around comes around" means:',['What you do to others will come back to you.','Life is boring.','Travel is good for you.','Time goes fast.'],'Similar to karma.','كما تدين تُدان.'],
+['v30','Idioms','mc','"Blood is thicker than water" means:',['Family ties are stronger than other relationships.','Family members are always healthy.','Friends are more important than family.','Water is important.'],'Family comes first.','العائلة أولاً.'],
+['v31','Idioms','mc','"A friend in need is a friend indeed" means:',['A true friend helps you when you need it.','Friends always need money.','You need many friends.','Friends are expensive.'],'Real friends show up in hard times.','الصديق وقت الضيق.'],
+['v32','Idioms','mc','"You can\'t teach an old dog new tricks" means:',['It is hard for older people to change their habits.','Dogs are hard to train.','Old people can\'t learn anything.','Teachers are too old.'],'Older people find change difficult (but you can disagree!).','يصعب تغيير عادات الكبار.'],
+['v33','Vocabulary','mc','The <mark>breadwinner</mark> of a family is:',['the person who earns the main income','the person who cooks','the oldest child','the person who buys bread'],'Breadwinner = main earner.','= المعيل.'],
+['v34','Vocabulary','mc','"I <mark>look up to</mark> my mother." This means:',['I admire and respect her.','I am taller than her.','I search for her.','I take care of her.'],'Look up to = admire.','= أقتدي بها.'],
+['v35','Vocabulary','mc','"My son <mark>takes after</mark> his father." This means:',['He is similar to his father.','He follows his father everywhere.','He takes his father\'s things.','He is older than his father.'],'Take after = resemble a parent.','= يشبه أباه.'],
+['v36','Vocabulary','mc','"How do you <mark>unwind</mark> after work?" This means:',['relax','work more','drive','eat'],'Unwind = relax.','= تسترخي.'],
+['v37','Vocabulary','mc','"I feel <mark>overwhelmed</mark>." This means:',['I have too much to deal with.','I feel very happy.','I feel hungry.','I feel bored.'],'Overwhelmed = too much at once.','= مُثقل بالضغوط.'],
+['v38','Vocabulary','mc','A <mark>souvenir</mark> is:',['something you buy to remember a place','a travel ticket','a hotel room','a type of passport'],'Souvenirs: fridge magnets, keychains.','= تذكار.'],
+['v39','Vocabulary','mc','An <mark>approachable</mark> person is:',['friendly and easy to talk to','always late','hard to understand','very serious'],'Approachable = easy to talk to.','= ودود وسهل التواصل.'],
+['v40','Vocabulary','mc','"I <mark>regret</mark> leaving that job." This means:',['I feel sorry that I left it.','I am happy I left it.','I want to leave it.','I don\'t remember it.'],'Regret = feel sorry about a past decision.','= أندم.'],
+['v41','Vocabulary','mc','A <mark>naive</mark> person:',['trusts others too easily','knows a lot about life','is very rich','is very creative'],'Naive = innocent, inexperienced.','= ساذج.'],
+['v42','Vocabulary','mc','"You can pay <mark>in installments</mark>." This means:',['pay in small parts over time','pay all at once','pay in cash only','not pay at all'],'Installments = monthly payments.','= بالتقسيط.'],
+['v43','Vocabulary','mc','"I feel <mark>frustrated</mark>." This means:',['annoyed because things are not going as I want','very excited','very sleepy','calm and relaxed'],'Frustrated = annoyed, blocked.','= محبط ومنزعج.'],
+['v44','Vocabulary','mc','A <mark>perfectionist</mark> is someone who:',['wants everything to be perfect','is always perfect','never works hard','makes many mistakes'],'Perfectionist = very high standards.','= يسعى للكمال.'],
+['p1','Phrases','mc','Richard asks: "How was your day?" The best answer:',['It was a long day. I worked for eight hours.','It is a long day. I work for eight hours yesterday.','Was long day.','I\'m have a long day.'],'Past tense for a finished day: was, worked.','اليوم انتهى فنستخدم الماضي.'],
+['p2','Phrases','mc','You don\'t understand a word in class. You say:',['Sorry, what does "frugal" mean?','What means frugal?','Frugal is mean what?','What is frugal mean?'],'What does ... mean?','الصيغة: What does ... mean?'],
+['p3','Phrases','mc','You want to ask how to say something. You say:',['How do you say this in English?','How you say this in English?','How I can say this in English?','How do I can say this in English?'],'How do you say ...? / How can I say ...?','الصيغة: How do you say...?'],
+['p4','Phrases','mc','You agree with a classmate. You say:',['I agree with what Nirouz said.','I am agree with Nirouz.','I agree to Nirouz said.','I\'m with agree Nirouz.'],'Agree is a verb: I agree, never "I am agree".','لا تقل I am agree.'],
+['p5','Phrases','mc','Someone keeps interrupting you. You say politely:',['Sorry, could I just finish my point?','Stop talk, I talking.','You no listen me.','Please you are not listen.'],'Polite: Could I just finish...?','طريقة مهذبة للمقاطعة.'],
+['p6','Phrases','mc','You need to move a meeting. You write:',['Could we reschedule the meeting to Thursday?','Can we to reschedule the meeting Thursday?','We can rescheduled the meeting on Thursday?','Is possible reschedule meeting?'],'Could we + base verb ...?','Could we + فعل مجرد.'],
+['p7','Phrases','mc','A colleague can\'t sleep. Give advice:',['You should stop drinking coffee late at night.','You should to stop drink coffee.','You should stopping coffee at night.','You must stopped coffee at night.'],'Should + base verb; stop + -ing.','should + فعل مجرد.'],
+['p8','Phrases','mc','You answer an email late. You start with:',['Sorry for the late reply.','Sorry for the late replay.','Sorry about late reply me.','Sorry I\'m late replied.'],'Reply (not replay, which is for videos).','reply = رد، replay = إعادة تشغيل.'],
+['p9','Phrases','mc','You ask a supplier for a document. You write:',['Could you please send us the updated ISO 9001 certificate?','Please you send us certificate updated?','Could you sending the updated certificate?','Can you to send the updated certificate?'],'Could you please + base verb.','Could you please + فعل مجرد.'],
+['p10','Phrases','mc','You didn\'t hear what someone said. You say:',['Sorry, could you say that again?','Repeat again please.','What you said?','Sorry, can you repeat again it?'],'Polite and natural.','طلب الإعادة بأدب.'],
+['p11','Phrases','mc','Someone asks what you do. You say:',['I work in quality and compliance.','I\'m work in quality.','I working at quality.','I work as quality.'],'Work in + field.','work in + المجال.'],
+['p12','Phrases','mc','You give your opinion. You say:',['In my opinion, education should be free.','In my opinion, education should to be free.','According to me, education must free.','My opinion is education should free.'],'In my opinion + full sentence.','In my opinion + جملة كاملة.'],
+['p13','Phrases','mc','Your week is full. You say:',['I have a very busy schedule this week.','I have very busy schedule this week.','I am very busy schedule this week.','My schedule is busy very this week.'],'A + adjective + noun.','a + صفة + اسم.'],
+['p14','Phrases','mc','You want to share the same idea as a classmate. You say:',['I\'m with Shorooq on this.','I\'m on Shorooq with this.','I\'m agree Shorooq.','Shorooq and me same.'],'I\'m with ... on this = I agree.','= أنا مع رأيها.'],
+['v45','Vocabulary','mc','A <mark>retiree</mark> is:',['a person who has stopped working because of their age','a person who is looking for a job','a young employee','a person who works two jobs'],'Retire (verb), retirement (noun), retired (adjective), retiree (person).','retiree = متقاعد (شخص).'],
+['v46','Vocabulary','mc','A <mark>pension</mark> is:',['money you get regularly after you retire','a type of hotel room','a tax you pay every month','a bonus at the end of the year'],'Pension = regular retirement income.','pension = راتب تقاعدي.'],
+['v47','Idioms','mc','"My father <mark>hung up his boots</mark> last year." This means:',['He retired / stopped working.','He bought new shoes.','He started playing football.','He moved house.'],'Hang up your boots = retire.','= تقاعد.'],
+['v48','Idioms','mc','A <mark>bucket list</mark> is:',['a list of things you want to do before you die','a shopping list','a list of chores','a list of debts'],'Bucket list = dreams to do in your life.','= قائمة أحلام تحب تحققها بحياتك.'],
+['v49','Idioms','mc','"Before I <mark>kick the bucket</mark>, I want to try skydiving." Kick the bucket means:',['die (informal)','get angry','retire','travel'],'Kick the bucket = die (informal, a bit humorous).','= يموت (عامية).'],
+['v50','Vocabulary','mc','Your <mark>golden years</mark> are:',['the years after you retire','your years at university','your first years at work','the years when you earn the most'],'Golden years = retirement years.','= سنوات التقاعد.'],
+['v51','Vocabulary','mc','"Is a pension enough to pay for the <mark>cost of living</mark>?" Cost of living means:',['the money you need for basic things like food, rent and bills','the price of a house','the cost of a holiday','hospital bills only'],'Cost of living = everyday living expenses.','= تكاليف المعيشة.'],
+['v52','Vocabulary','mc','"After I retire, I want to <mark>take up</mark> knitting." This means:',['start a new hobby','stop a hobby','sell something','teach something'],'Take up a hobby = start it.','take up = أبدأ هواية جديدة.'],
+['v53','Vocabulary','mc','"Young people should <mark>save up</mark> for retirement." This means:',['keep money little by little for later','spend all their money','borrow money','pay taxes'],'Save up = collect money over time for a goal.','= يجمعوا مصاري شوي شوي.'],
+['v54','Vocabulary','mc','"At sixty, I want to <mark>slow down</mark>." This means:',['work less and live at a calmer pace','drive slower','stop speaking','get a faster job'],'Slow down = do less, relax more.','= أخفف الشغل.'],
+['v55','Vocabulary','mc','"The law will <mark>come into effect</mark> in 90 days." This means:',['start to apply','be cancelled','be discussed','be written'],'Come into effect = start working officially.','= يصير نافذ / يبدأ تطبيقه.'],
+['v56','Vocabulary','mc','A <mark>senior citizen</mark> is:',['an older person, usually over 60 or 65','a city manager','a new citizen','a university student'],'Senior citizen = elderly person.','= كبير في السن.'],
+['p15','Phrases','mc','You meet a classmate after a long time. You say:',['Long time no see! It\'s great to see you again.','Long time not see you!','Since long time I don\'t see you.','Much time no see!'],'"Long time no see" is a fixed informal expression.','تعبير ثابت للترحيب بعد غياب.'],
+['g44','Grammar','mc','I ___ at this company for 12 years now.',['have been working','am working','work','was working'],'Started in the past and still continuing: have been + -ing + for.','شي بلش بالماضي ولسا مستمر: have been + ing.'],
+['g45','Grammar','mc','I left Syria when I ___ 18 years old.',['was','am','had','have'],'Past age: I was 18. Age uses be, not have.','العمر بالماضي: I was.'],
+['g46','Grammar','mc','She works ___ a chemical engineer.',['as','like','in','for'],'Work as + job title; work for + company; work in + field.','work as + المسمى الوظيفي.'],
+['g47','Grammar','mc','My uncle ___ last year. Now he has more free time.',['retired','retirement','retiree','retire'],'Retire is the verb (past: retired). Retirement is the noun.','retire فعل، retirement اسم.'],
+['g48','Grammar','mc','If people can work, they should ___ to work.',['be allowed','allowed','allow','be allow'],'Passive after should: should be allowed.','المبني للمجهول: should be allowed.'],
+['g49','Grammar','mc','I plan ___ leaving work in five years.',['on','to','for','at'],'Plan on + -ing, or plan to + verb (I plan to leave).','plan on + ing أو plan to + فعل.'],
+['x13','Grammar','fix','Fix the mistake: "I want to stay at the home."',['I want to stay home.','I want to stay in home.','I want to staying home.','I want stay the home.'],'Stay home / stay at home, with no "the".','stay home بدون the.'],
+['x14','Grammar','fix','Fix the mistake: "I hope to I help my children."',['I hope to help my children.','I hope I to help my children.','I hope helping my children.','I hope to helping my children.'],'Hope + to + verb (no extra "I").','hope + to + فعل بدون I زيادة.'],
+['f13','Vocabulary','fill','When I retire, I want to take ___ a new hobby.',['up'],'Take up a hobby = start it.','take up = أبدأ هواية.'],
+['f14','Vocabulary','fill','The new law will come into ___ in 90 days.',['effect'],'Come into effect = start to apply.','come into effect = يصير نافذ.'],
+['o13','Sentences','order','Build the sentence.','I have been working here for twelve years','Have been + -ing + for + a period.'],
+['o14','Sentences','order','Build the sentence.','I want to visit historical Islamic capitals','Adjectives go before the noun: historical Islamic capitals.'],
+['v57','Vocabulary','mc','An <mark>entrepreneur</mark> is:',['a person who starts and runs their own business','a person who works for the government','a bank manager','a customer who buys a lot'],'Entrepreneur = business founder.','= رائد أعمال.'],
+['v58','Idioms','mc','"I want to <mark>be my own boss</mark>." This means:',['I want to work for myself, not for a manager','I want to become a manager in my company','I want to work alone at home','I want a bigger salary'],'Be your own boss = run your own business.','= أشتغل لحالي بدون مدير.'],
+['v59','Vocabulary','mc','<mark>Capital</mark> (in business) is:',['the money you need to start a business','the main city of a country','the profit at the end of the year','a capital letter'],'Capital = start-up money.','= رأس المال.'],
+['v60','Vocabulary','mc','"We made a <mark>profit</mark> this month." This means:',['We earned more money than we spent','We lost money','We paid our taxes','We hired new staff'],'Profit is the opposite of loss.','= ربح (عكسها loss خسارة).'],
+['v61','Idioms','mc','"Opening a café is <mark>taking a risk</mark>." This means:',['doing something that could fail or lose money','doing something very safe','doing something illegal','doing something easy'],'Take a risk = do something with a chance of loss.','= مخاطرة.'],
+['v62','Vocabulary','mc','"If the second branch is successful, we will <mark>expand</mark>." This means:',['make the business bigger','close the business','sell the business','move the business'],'Expand = grow, open more branches.','= نوسّع الشغل.'],
+['v63','Vocabulary','mc','A <mark>loyal customer</mark> is someone who:',['keeps coming back to buy from you','buys only once','complains a lot','works in your shop'],'Loyal = faithful, returns again and again.','= زبون دائم.'],
+['v64','Idioms','mc','"Most of our customers came by <mark>word of mouth</mark>." This means:',['people told other people about us','we paid for TV adverts','we sent emails','they found us on a map'],'Word of mouth = recommendation from person to person.','= السمعة والكلام بين الناس.'],
+['v65','Idioms','mc','"How will your product <mark>stand out from the crowd</mark>?" This means:',['be different and better than others','be cheaper than others','be sold in crowded places','be the same as others'],'Stand out from the crowd = be noticeably different.','= يتميّز عن غيره.'],
+['v66','Idioms','mc','"Please help me <mark>spread the word</mark> about my café." This means:',['tell many people about it','write a book about it','close it for a while','give it a new name'],'Spread the word = tell lots of people.','= انشر الخبر.'],
+['v67','Idioms','mc','"There is a <mark>gap in the market</mark> for healthy snacks." This means:',['people want this product but nobody sells it yet','the market is closed','prices are too high','there are too many shops'],'Gap in the market = an unmet need.','= فرصة غير مستغلة بالسوق.'],
+['v68','Vocabulary','mc','"Would you <mark>take out a loan</mark> or look for an investor?" Take out a loan means:',['borrow money from a bank','pay back money','save money','give money to charity'],'Take out a loan = borrow from a bank.','= تاخد قرض.'],
+['v69','Vocabulary','mc','"Was the advert <mark>worth it</mark>?" This means:',['Was the result good enough for the money or effort?','Was it expensive?','Was it free?','Was it long?'],'Worth it / worth the money = good value.','= بيستاهل / بيسوى.'],
+['v70','Vocabulary','mc','<mark>Competition</mark> in business means:',['other companies selling similar things','a sports match','a team at work','a government law'],'There is a lot of competition = many similar businesses.','= منافسة.'],
+['p16','Phrases','mc','You want to say you will contact influencers. You say:',['I will reach out to famous people on social media.','I will reach famous people out on social media.','I will reach to famous people on social media.','I will out reach famous people.'],'Reach out to someone = contact them.','reach out to = أتواصل مع.'],
+['p17','Phrases','mc','You prefer your own money over a loan. You say:',['I would rather invest my own money.','I would rather to invest my own money.','I rather investing my own money.','I would prefer invest my own money.'],'Would rather + base verb (no "to").','would rather + فعل مجرد بدون to.'],
+['g50','Grammar','mc','I haven\'t thought ___ the logo yet.',['of','in','on','to'],'Think of / think about something.','نقول think of أو think about.'],
+['g51','Grammar','mc','I need to earn people\'s ___.',['trust','trusts','trusting','trusted'],'Earn someone\'s trust (noun, uncountable).','earn trust = أكسب ثقة الناس.'],
+['g52','Grammar','mc','I ___ an Amazon store next month. (a plan)',['am going to start','start','started','am start'],'Be going to + verb for plans.','للخطط: going to + فعل.'],
+['g53','Grammar','mc','I work ___ a distributor for a French company.',['as','like','for','in'],'Work as + job or role.','work as + الدور أو الوظيفة.'],
+['g54','Grammar','mc','When I started the company, I ___ 500 dollars.',['invested','invest','have invested','am investing'],'Finished past action with "when I started": past simple.','حدث خلص بالماضي: past simple.'],
+['x15','Grammar','fix','Fix the mistake: "All the students in the café was smoking."',['All the students in the café were smoking.','All the students in the café was smoke.','All the student in the café were smoking.','All the students in the café smoking.'],'Plural subject + were.','الجمع مع were.'],
+['x16','Grammar','fix','Fix the mistake: "I haven\'t thought about."',['I haven\'t thought about it.','I haven\'t think about it.','I didn\'t thought about it.','I haven\'t thought it about.'],'"Think about" needs an object: think about it.','لازم تكمّل: think about it.'],
+['f15','Vocabulary','fill','If customers come after the advert, it is ___ the money.',['worth'],'Worth the money = good value.','worth = يستاهل.'],
+['f16','Vocabulary','fill','I can ___ out to famous people on social media.',['reach'],'Reach out to = contact.','reach out = أتواصل.'],
+['o15','Sentences','order','Build the sentence.','I would rather invest my own money','Would rather + base verb.'],
+['o16','Sentences','order','Build the sentence.','There is a lot of competition in every field','There is a lot of + uncountable noun.'],
+['v71','Vocabulary','mc','"I enjoy the mystery <mark>genre</mark>." Genre means:',['a type or category of book, film or music','the writer of a book','the price of a book','the cover of a book'],'Genre = type (mystery, romance, history...).','genre = نوع / تصنيف.'],
+['v72','Idioms','mc','"I love <mark>curling up with a good book</mark> before bed." This means:',['sitting or lying comfortably while reading','writing a book','buying many books','reading very fast'],'Curl up with a book = read in a cosy position.','= أقرأ وأنا مرتاح ومتكّي.'],
+['v73','Vocabulary','mc','"Social media may affect our <mark>attention span</mark>." This means:',['how long we can concentrate','how many friends we have','how fast we read','how much we sleep'],'Attention span = time you can focus.','= مدة التركيز.'],
+['v74','Vocabulary','mc','"Reading develops your <mark>imagination</mark>." This means:',['the ability to create pictures and ideas in your mind','your memory for numbers','your handwriting','your speaking speed'],'Imagination = creating ideas in your mind.','= الخيال.'],
+['v75','Vocabulary','mc','"The movie <mark>left out</mark> some important details." This means:',['did not include','added','explained','changed the order of'],'Leave out = not include.','left out = حذف / ما ضمّن.'],
+['v76','Vocabulary','mc','"Many schools are <mark>switching to</mark> digital textbooks." This means:',['starting to use something different','stopping all books','selling books','printing more books'],'Switch to = change to.','= يتحولوا إلى.'],
+['v77','Idioms','mc','"Will printed books become <mark>a thing of the past</mark>?" This means:',['something that is no longer common or used','something very expensive','something new','something illegal'],'A thing of the past = no longer used.','= شي من الماضي.'],
+['v78','Vocabulary','mc','"Reading regularly helps you <mark>expand your vocabulary</mark>." This means:',['learn and use more words','read faster','forget words','write longer emails'],'Expand your vocabulary = know more words.','= توسّع مفرداتك.'],
+['v79','Vocabulary','mc','"Printing millions of books is a <mark>waste of paper</mark>." This means:',['using paper when it is not necessary','a good use of paper','recycling paper','a type of paper'],'Waste of paper = unnecessary paper use.','= هدر ورق.'],
+['v80','Idioms','mc','"Nowadays, gaining knowledge is <mark>a piece of cake</mark>." This means:',['very easy','very expensive','very sweet','very slow'],'A piece of cake = very easy.','= سهلة كتير.'],
+['v81','Vocabulary','mc','"It is free to <mark>borrow</mark> books from the library." This means:',['take them and give them back later','buy them','sell them','write them'],'Borrow = take and return. Lend = give for a time.','borrow = استعير.'],
+['v82','Vocabulary','mc','"Phones are very <mark>distracting</mark>." This means:',['they take your attention away from what you are doing','they help you focus','they are cheap','they are boring'],'Distract (verb), distraction (noun), distracting (adjective).','distracting = بيشتت الانتباه.'],
+['p18','Phrases','mc','You don\'t agree with a writer\'s ideas. You say:',['His opinions are different from mine.','His opinions are different than me.','His opinions are differ from mine.','His opinions different of mine.'],'Different from + mine/yours/his.','different from = مختلف عن.'],
+['p19','Phrases','mc','You explain why you like e-books. You say:',['I don\'t need to carry books with me everywhere.','I don\'t need carry books with me everywhere.','I not need to carry books everywhere.','I don\'t need to carrying books everywhere.'],'Don\'t need to + base verb.','need to + فعل مجرد.'],
+['g55','Grammar','mc','I am good at ___ to my kids.',['reading','read','to read','reads'],'After a preposition (at, in, of, about, before...) use -ing.','بعد حرف الجر الفعل بيجي بـ ing.'],
+['g56','Grammar','mc','I haven\'t had time to read ___ I came to America.',['since','for','from','ago'],'Since + a starting point.','since + نقطة بداية.'],
+['g57','Grammar','mc','I ___ glasses for 16 years, but now I don\'t need them.',['wore','wear','have wore','am wearing'],'Finished period in the past: past simple (wore).','فترة خلصت: past simple.'],
+['g58','Grammar','mc','I have never ___ an e-book.',['tried','try','tries','trying'],'Have + never + past participle.','have never + التصريف الثالث.'],
+['g59','Grammar','mc','I love reading ___ Islamic history.',['about','on the','at','for'],'Read about a topic.','نقول read about.'],
+['x17','Grammar','fix','Fix the mistake: "I am interested in read history books."',['I am interested in reading history books.','I am interested to read in history books.','I interested in reading history books.','I am interest in reading history books.'],'Preposition + -ing.','بعد in يأتي ing.'],
+['x18','Grammar','fix','Fix the mistake: "We can borrow as many books as we needs."',['We can borrow as many books as we need.','We can borrows as many books as we need.','We can borrow as much books as we need.','We can borrow as many book as we need.'],'We + need (no -s); many + plural countable.','مع we بدون s.'],
+['f17','Vocabulary','fill','I download e-books because they don\'t take ___ physical space.',['up'],'Take up space = use space.','take up space = ياخد مساحة.'],
+['f18','Grammar','fill','In the past I preferred printed books, but ___ I prefer e-books. (these days)',['nowadays'],'Nowadays = these days.','nowadays = هالأيام.'],
+['o17','Sentences','order','Build the sentence.','Reading regularly helps you expand your vocabulary','Helps you + base verb.'],
+['o18','Sentences','order','Build the sentence.','Do not judge a book by its cover','Imperative: Do not + verb.'],
+['gi1','Grammar','mc','I finished ___ the report at 5 pm.',['writing', 'to write', 'write', 'wrote'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi2','Grammar','mc','He avoids ___ in the city centre.',['driving', 'to drive', 'drive', 'drove'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi3','Grammar','mc','Do you mind ___ the window?',['opening', 'to open', 'open', 'opened'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi4','Grammar','mc','She keeps ___ the same mistake.',['making', 'to make', 'make', 'made'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi5','Grammar','mc','I suggest ___ the meeting to Thursday.',['moving', 'to move', 'move', 'moved'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi6','Grammar','mc','We are considering ___ a new supplier.',['finding', 'to find', 'find', 'found'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi7','Grammar','mc','I gave up ___ two years ago.',['smoking', 'to smoke', 'smoke', 'smoked'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi8','Grammar','mc',"I can't stand ___ in traffic.",['waiting', 'to wait', 'wait', 'waited'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi9','Grammar','mc','You should practise ___ English every day.',['speaking', 'to speak', 'speak', 'spoke'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi10','Grammar','mc','I spend a lot of time ___ my children with homework.',['helping', 'to help', 'help', 'helped'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi11','Grammar','mc',"I'm looking forward to ___ you next week.",['seeing', 'see', 'to see', 'saw'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi12','Grammar','mc','I decided ___ my job.',['to change', 'changing', 'change', 'changed'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['gi13','Grammar','mc','We plan ___ a café next year.',['to open', 'opening', 'open', 'opened'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['gi14','Grammar','mc','I hope ___ my parents in Kuwait soon.',['to visit', 'visiting', 'visit', 'visited'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['gi15','Grammar','mc','The supplier agreed ___ the certificate by Friday.',['to send', 'sending', 'send', 'sent'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['gi16','Grammar','mc','He promised ___ on time.',['to come', 'coming', 'come', 'came'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['gi17','Grammar','mc','She refused ___ the contract.',['to sign', 'signing', 'sign', 'signed'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['gi18','Grammar','mc',"I can't afford ___ a new car.",['to buy', 'buying', 'buy', 'bought'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['gi19','Grammar','mc','My son is learning ___ the piano.',['to play', 'playing', 'play', 'played'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['gi20','Grammar','mc','I would like ___ my own business.',['to start', 'starting', 'start', 'started'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['gi21','Grammar','mc','We expect ___ the results next week.',['to receive', 'receiving', 'receive', 'received'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['gi22','Grammar','mc','Which sentence is NOT correct?',['I enjoy to read before bed.', 'I like reading before bed.', 'I like to read before bed.', 'I love reading before bed.'],'Like, love, hate and start can take -ing or to. Enjoy takes only -ing.','like/love/start بتاخد الاثنين، بس enjoy بس ing.'],
+['gi23','Grammar','mc','"I stopped smoking." This means:',["I don't smoke any more.", 'I stopped (walking) so that I could smoke.', 'I smoke a lot.', 'I want to smoke.'],'Stop + -ing = quit the activity. Stop + to = stop in order to do something.','stop + ing = بطّلت، stop + to = وقفت لأعمل شي.'],
+['gi24','Grammar','mc','"On the way home, I stopped ___ some bread."',['to buy', 'buying', 'buy', 'bought'],'Stop + to = stop in order to do something.','stop to buy = وقفت لأشتري.'],
+['gi25','Grammar','mc','Please remember ___ the door when you leave.',['to lock', 'locking', 'lock', 'locked'],"Remember + to = don't forget a future action. Remember + -ing = a memory of the past.",'remember to = لا تنسى تعمل، remember + ing = تتذكّر شي صار.'],
+['gi26','Grammar','mc','I remember ___ him at university years ago.',['meeting', 'to meet', 'meet', 'met'],'Remember + -ing = a memory of the past.','remember + ing = تذكّر شي صار بالماضي.'],
+['gi27','Grammar','mc','Thank you for ___ me.',['helping', 'to help', 'help', 'helped'],'After a preposition (for, at, in, about, before, after, without) use -ing.','بعد حرف الجر بيجي ing.'],
+['gi28','Grammar','mc','I went to the bank ___ money.',['to get', 'for getting', 'getting', 'for get'],'To + verb explains the purpose (why).','للتعبير عن السبب: to + فعل.'],
+['gi29','Grammar','mc','___ is good for your health.',['Walking', 'To walking', 'Walk', 'Walks'],'An -ing form can be the subject of a sentence.','الفعل مع ing ممكن يكون فاعل الجملة.'],
+['gi30','Grammar','fix','Fix the mistake: "I enjoy to work with customers."',['I enjoy working with customers.', 'I enjoy work with customers.', "I'm enjoy working with customers.", 'I enjoys working with customers.'],'Check the verb: -ing or to + verb?','انتبه: الفعل بعدها ing ولا to؟'],
+['gi31','Grammar','fix','Fix the mistake: "We decided opening a new branch."',['We decided to open a new branch.', 'We decided open a new branch.', 'We decided to opening a new branch.', 'We decide opening a new branch.'],'Check the verb: -ing or to + verb?','انتبه: الفعل بعدها ing ولا to؟'],
+['gi32','Grammar','fix','Fix the mistake: "I\'m looking forward to see you."',["I'm looking forward to seeing you.", "I'm looking forward see you.", 'I look forward to see you.', "I'm looking forward for seeing you."],'Check the verb: -ing or to + verb?','انتبه: الفعل بعدها ing ولا to؟'],
+['gi33','Grammar','fix','Fix the mistake: "He avoids to answer my emails."',['He avoids answering my emails.', 'He avoid answering my emails.', 'He avoids answer my emails.', 'He is avoid answering my emails.'],'Check the verb: -ing or to + verb?','انتبه: الفعل بعدها ing ولا to؟'],
+['gi34','Grammar','fill','I need ___ (finish) this report today.',['to finish'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['gi35','Grammar','fill','Have you finished ___ (read) the book?',['reading'],"Enjoy, finish, avoid, mind, keep, suggest, consider, practise, give up and can't stand are followed by -ing.",'بعد هالأفعال بيجي الفعل مع ing.'],
+['gi36','Grammar','fill',"I'm interested in ___ (learn) more English.",['learning'],'Preposition + -ing.','بعد in بيجي ing.'],
+['gi37','Grammar','fill','She wants ___ (become) an engineer.',['to become'],'Want, decide, plan, hope, need, agree, promise, refuse, learn, expect, afford and would like are followed by to + verb.','بعد هالأفعال بيجي to + الفعل.'],
+['v83','Vocabulary','mc','"I want a <mark>round trip</mark>, not a one-way ticket." A round trip is:',['a trip where you go somewhere and come back','a trip with no return','a trip around the world','a very short trip'],'Round trip = there and back. One-way = you don\'t come back.','round trip = ذهاب وإياب.'],
+['v84','Vocabulary','mc','Your <mark>ancestors</mark> are:',['family members who lived long before you','your future grandchildren','your neighbours','your teachers'],'Ancestor = past family. Descendant = future family.','ancestors = الأجداد.'],
+['v85','Vocabulary','mc','Your <mark>descendants</mark> are:',['your children, grandchildren and later family','your grandparents','your old friends','people from history books'],'Descendant = future family members.','descendants = الأحفاد / الذرية.'],
+['v86','Idioms','mc','The <mark>butterfly effect</mark> is the idea that:',['a tiny action can cause big, unexpected changes later','butterflies can travel in time','small things never matter','history always repeats'],'Butterfly effect = small cause, huge result.','= تغيير صغير بيعمل نتائج كبيرة.'],
+['v87','Vocabulary','mc','"Changing history could have dangerous <mark>consequences</mark>." Consequences are:',['results of an action, often bad','reasons','plans','rules'],'Consequence = result / effect.','consequence = عاقبة / نتيجة.'],
+['v88','Vocabulary','mc','"Don\'t <mark>mess with</mark> history!" This means:',['don\'t interfere with or change it carelessly','don\'t study it','don\'t write about it','don\'t forget it'],'Mess with = interfere with something.','= ما تلعب / تتدخل فيه.'],
+['v89','Vocabulary','mc','"If I could <mark>alter</mark> one day in my life..." Alter means:',['change','remember','repeat','forget'],'Alter = change.','alter = يغيّر.'],
+['v90','Idioms','mc','"If I could <mark>turn back the clock</mark>, I would study harder." This means:',['go back to an earlier time','fix a broken clock','wake up earlier','work faster'],'Turn back the clock = go back in time.','= أرجّع الزمن.'],
+['v91','Idioms','mc','"That old song was a real <mark>blast from the past</mark>." This means:',['something from earlier that brings back memories','a very loud song','a new song','a sad song'],'Blast from the past = brings back old memories.','= شي بيرجعلك ذكريات قديمة.'],
+['v92','Idioms','mc','"Leonardo da Vinci was <mark>ahead of his time</mark>." This means:',['his ideas were too modern for his period','he was always early','he lived in the future','he was older than others'],'Ahead of your time = very modern ideas.','= سابق لعصره.'],
+['v93','Idioms','mc','"<mark>In the blink of an eye</mark>, they were in ancient Rome." This means:',['very quickly','very slowly','after many years','by mistake'],'In the blink of an eye = in a second.','= بلمح البصر.'],
+['v94','Idioms','mc','"It is important to <mark>live in the moment</mark>." This means:',['enjoy the present instead of worrying about the past or future','live in one place forever','plan every minute','remember the past'],'Live in the moment = focus on now.','= عيش اللحظة.'],
+['v95','Vocabulary','mc','"I was an <mark>overthinker</mark>." This means:',['I thought too much and worried about everything','I was very creative','I never thought before acting','I was very fast'],'Overthink = think too much.','overthink = أفكّر زيادة عن اللزوم.'],
+['v96','Vocabulary','mc','"There is so much <mark>bullying</mark> at school." Bullying is:',['hurting or scaring weaker people again and again','studying hard','playing sports','helping friends'],'Bully (person or verb), bullying (noun).','bullying = تنمّر.'],
+['v97','Vocabulary','mc','"You can achieve anything, but <mark>step by step</mark>." This means:',['gradually, a little at a time','very fast','alone','without trying'],'Step by step = bit by bit = gradually.','= خطوة بخطوة.'],
+['p20','Phrases','mc','A colleague is leaving for a new job. You say:',['Good luck with your new opportunities!','Good luck in your new opportunity\'s!','Luck good for new job!','I wish you good lucky!'],'Good luck with + noun.','Good luck with = بالتوفيق.'],
+['p21','Phrases','mc','You want to ask what someone imagines. You say:',['What do you think you will see?','What you think you will see?','What do you think will you see?','What are you think you see?'],'After "do you think", use normal word order: you will see.','بعد do you think الترتيب عادي: you will.'],
+['g60','Grammar','mc','If you ___ a time machine tomorrow, would you travel to the past?',['found','find','had found','will find'],'Imaginary present/future: If + past, would + verb.','الشرط الافتراضي: If + ماضي، would + فعل.'],
+['g61','Grammar','mc','If AI had been invented in 2016, I ___ in a different position.',['would have been','would be','will be','had been'],'Past imaginary: If + had + past participle, would have + past participle.','شرط عن الماضي: would have + التصريف الثالث.'],
+['g62','Grammar','mc','I wish my teachers ___ us English well when I was ten.',['had taught','taught','have taught','teach'],'Wish about the past: wish + had + past participle.','تمنّي عن الماضي: wish + had + التصريف الثالث.'],
+['g63','Grammar','mc','For the past two days, I ___ all my work duties.',['have been finishing','am finishing','finish','was finish'],'Started in the past and still going: have been + -ing.','شي مستمر لهلأ: have been + ing.'],
+['g64','Grammar','mc','If you change one small event, it could have a huge ___ on the future.',['effect','affect','effective','affected'],'Effect = noun (the result). Affect = verb (to change).','effect اسم، affect فعل.'],
+['g65','Grammar','mc','Social media can ___ your attention span.',['affect','effect','effects','affection'],'Affect is the verb.','affect = يأثّر (فعل).'],
+['g66','Grammar','mc','I want to see ___ my life will look like in 20 years.',['what','how','which','that'],'What ... will look like (not "how ... look like").','نقول what ... look like.'],
+['x19','Grammar','fix','Fix the mistake: "I didn\'t watch the videos yet."',['I haven\'t watched the videos yet.','I don\'t watched the videos yet.','I haven\'t watch the videos yet.','I didn\'t watched the videos yet.'],'With "yet", use the present perfect.','مع yet نستخدم present perfect.'],
+['x20','Grammar','fix','Fix the mistake: "If I would have money, I would travel."',['If I had money, I would travel.','If I have money, I would travel.','If I would had money, I would travel.','If I had money, I will travel.'],'No "would" in the if-part: If + past.','ما في would بجملة if.'],
+['f19','Idioms','fill','If I could turn back the ___, I would study harder.',['clock'],'Turn back the clock = go back in time.','turn back the clock = أرجّع الزمن.'],
+['f20','Idioms','fill','It all happened in the blink of an ___.',['eye'],'In the blink of an eye = very quickly.','بلمح البصر.'],
+['o19','Sentences','order','Build the sentence.','You can achieve anything step by step','Step by step = gradually.'],
+['o20','Sentences','order','Build the sentence.','I would travel to the future to see my descendants','Would + base verb; to + verb for purpose.'],
+["eg1","Grammar","fix","Fix the mistake: \"Is very hot today.\"",["It is very hot today.","Very hot today.","Today very hot.","It very hot today."],"Every sentence needs a subject. For weather and time, use 'It': It is hot.","لازم فاعل. للطقس والوقت نستعمل It."],
+["eg2","Grammar","fix","Fix the mistake: \"My manager very busy this week.\"",["My manager is very busy this week.","My manager very busy is this week.","My manager busy very this week.","My manager are very busy this week."],"Every sentence needs a verb. Add 'is'.","ناقص فعل: نضيف is."],
+["eg3","Grammar","mc","The supplier ___ the certificates last Monday.",["sent","send","sends","is send"],"'Last Monday' is finished time, so use the past simple.","last Monday = ماضي، نستعمل sent."],
+["eg4","Grammar","fill","She ___ (check) every certificate before she signs it.",["checks"],"Present simple with he/she/it: add -s.","مع she نضيف s: checks."],
+["eg5","Grammar","fix","Fix the mistake: \"I not agree with this decision.\"",["I don't agree with this decision.","I no agree with this decision.","I am not agree with this decision.","I doesn't agree with this decision."],"Action verb: don't / doesn't + base verb. Never 'not' alone before a verb.","مع الفعل العادي: don't + الفعل. وما بنقول I am not agree."],
+["eg6","Grammar","mc","Which sentence is correct?",["He doesn't work on Fridays.","He doesn't works on Fridays.","He no work on Fridays.","He not work on Fridays."],"After doesn't, use the base verb (work, not works).","بعد doesn't الفعل بدون s."],
+["eg7","Grammar","fix","Fix the mistake: \"The report not ready yet.\"",["The report isn't ready yet.","The report doesn't ready yet.","The report no ready yet.","The report not is ready yet."],"Before an adjective, use 'be': isn't / aren't.","قبل الصفة نستعمل isn't."],
+["eg8","Grammar","fill","They ___ (not / be) engineers. They are technicians.",["aren't","are not"],"Verb 'be' + not: am not / isn't / aren't.","مع be نقول aren't."],
+["eg9","Grammar","mc","After the long meeting, everyone was ___.",["hungry","hunger","hungrily","hungers"],"After 'be', use an adjective (hungry), not a noun (hunger).","بعد be بتيجي صفة: hungry."],
+["eg10","Grammar","mc","The company will ___ two new inspectors next month.",["employ","employment","employee","employing"],"After 'will', use the base verb.","بعد will فعل مجرد."],
+["eg11","Grammar","mc","___ every day is the best way to improve your English.",["Speaking","Speak","Speaks","To speaking"],"Use a gerund (verb-ing) as the subject of a sentence.","لما الفعل يكون بأول الجملة كفاعل: ing."],
+["eg12","Grammar","fix","Fix the mistake: \"Good training increases safe.\"",["Good training increases safety.","Good training increases safely.","Good training increase safe.","Good training is increases safe."],"The object of a verb is a noun: safety (not the adjective 'safe').","بعد الفعل بيجي اسم: safety."],
+["eg13","Grammar","fix","Fix the mistake: \"I need certificate for this product.\"",["I need a certificate for this product.","I need an certificate for this product.","I need the certificates for this product a.","I need certificate a for this product."],"Never leave a singular countable noun alone: a certificate.","الاسم المفرد المعدود بدو a."],
+["eg14","Grammar","mc","She is ___ auditor at a big company.",["an","a","the","—"],"Use 'an' before a vowel sound: an auditor, an apple, an hour.","an قبل صوت حرف علة."],
+["eg15","Grammar","mc","He is ___ quality engineer.",["a","an","—","much"],"A singular job title needs a/an. 'Quality' starts with a consonant sound, so 'a'.","مع المهنة المفردة لازم a."],
+["eg16","Grammar","mc","Which sentence is correct?",["Education is important for children.","The education is important for children.","An education is important for children.","Educations is important for children."],"No article for general ideas: Education, AI, Beauty, Quality.","الأفكار العامة بدون the."],
+["eg17","Grammar","fill","I bought a new laptop. ___ laptop is very fast.",["The"],"Use 'the' the second time you mention something.","ثاني مرة بنحكي عن نفس الشي: the."],
+["eg18","Grammar","fix","Fix the mistake: \"The AI is changing our jobs.\"",["AI is changing our jobs.","An AI is changing our jobs.","The AI are changing our jobs.","AI are changing the our jobs."],"AI as a general idea takes no article.","AI كفكرة عامة بدون the."],
+["eg19","Grammar","mc","We don't have ___ time before the audit.",["much","many","a lot","too many"],"Much for uncountable nouns (time, money, water).","much مع غير المعدود."],
+["eg20","Grammar","mc","How ___ suppliers do you work with?",["many","much","lot","a lot"],"Many for countable plural nouns.","many مع المعدود الجمع."],
+["eg21","Grammar","mc","Which sentence sounds natural?",["I love my job very much.","I love my job too much.","I love very much my job.","I very much love job."],"'Very much' goes at the end and is positive. 'Too much' is negative (more than you want).","very much بآخر الجملة. too much معناها سلبي."],
+["eg22","Grammar","mc","This tea has ___ sugar. I can't drink it.",["too much","very much","too many","many"],"Too much = more than you want (negative).","too much = أكثر من اللازم."],
+["eg23","Grammar","fix","Fix the mistake: \"We must to finish the report today.\"",["We must finish the report today.","We must finishing the report today.","We must finishes the report today.","We must to finishing the report today."],"Modal + base verb. Never 'to' after must, can, should, will.","بعد must ما في to."],
+["eg24","Grammar","mc","She can ___ three languages.",["speak","speaks","to speak","speaking"],"After a modal, no -s, -ed or -ing.","بعد can الفعل مجرد."],
+["eg25","Grammar","fill","Thank you for ___ (send) the documents so quickly.",["sending"],"Preposition + verb-ing: for sending.","بعد حرف الجر: ing."],
+["eg26","Grammar","mc","He left the meeting without ___ goodbye.",["saying","say","to say","said"],"After a preposition (without, before, after, about), use verb-ing.","بعد without: ing."],
+["eg27","Grammar","fill","I'm interested in ___ (learn) more about ISO standards.",["learning"],"Interested in + verb-ing.","in + ing."],
+["eg28","Grammar","mc","She reviews the documents very ___.",["carefully","careful","care","carefulness"],"Use an adverb (-ly) to describe how someone does an action.","لوصف طريقة الفعل: carefully."],
+["eg29","Grammar","mc","My team works very ___.",["hard","hardly","hardy","harder than"],"Hard is irregular (no -ly). 'Hardly' means almost not at all!","hard بدون ly. hardly يعني بالكاد."],
+["eg30","Grammar","fix","Fix the mistake: \"He speaks English very good.\"",["He speaks English very well.","He speaks English very goodly.","He speak English very good.","He speaks very good English well."],"Good is an adjective; well is the adverb.","good صفة، well ظرف."],
+["eg31","Grammar","fix","Fix the mistake: \"Always I check my email in the morning.\"",["I always check my email in the morning.","I check always my email in the morning.","I check my email always in the morning.","Always check I my email in the morning."],"Frequency adverbs go before the main verb.","always قبل الفعل الأساسي."],
+["eg32","Grammar","order","Build the sentence.","She is usually at the office early","Frequency adverb after 'be': is usually."],
+["eg33","Grammar","order","Build the sentence.","I visited the supplier in Irbid yesterday","Place before time at the end of the sentence."],
+["eg34","Grammar","fix","Fix the mistake: \"I like very much this course.\"",["I like this course very much.","I very much like this course much.","I like this very much course.","I like this course too much very."],"'Very much' goes at the end of the sentence.","very much بآخر الجملة."],
+["eg35","Grammar","mc","The meeting starts ___ 9:00 AM.",["at","in","on","by at"],"Use 'at' for clock times.","at مع الساعة."],
+["eg36","Grammar","mc","I met him ___ a conference in Dubai.",["at","in","on","to"],"Use 'at' for events: at a party, at a meeting, at a conference.","at مع المناسبات والاجتماعات."],
+["eg37","Grammar","mc","I have worked in quality ___ ten years.",["for","since","from","ago"],"For + a duration (ten years, two months).","for مع المدة."],
+["eg38","Grammar","mc","She has worked here ___ 2021.",["since","for","from ago","during"],"Since + a starting point (2021, Monday, 9 AM).","since مع نقطة البداية."],
+["eg39","Grammar","fill","Have you received the test report ___?",["yet"],"Yet goes at the end of questions and negatives.","yet بآخر السؤال أو النفي."],
+["eg40","Grammar","mc","Which sentence is correct?",["I have visited Germany twice.","I visited Germany twice since.","I have visit Germany twice.","I has visited Germany twice."],"Present perfect: have/has + past participle, for life experience.","have + التصريف الثالث."],
+["eg41","Grammar","mc","If you heat water to 100°C, it ___.",["boils","will boiled","boiled","would boils"],"Zero conditional (facts): If + present, present.","الحقائق: present + present."],
+["eg42","Grammar","mc","If the supplier ___ the certificate today, we will approve the order.",["sends","will send","sent","would send"],"First conditional: If + present simple, will + verb. No 'will' after if.","بعد if ما بنحط will."],
+["eg43","Grammar","mc","If I ___ more free time, I would learn the guitar.",["had","have","will have","would have"],"Second conditional (imaginary): If + past simple, would + verb.","الشرط الخيالي: if + ماضي، would + فعل."],
+["eg44","Grammar","fill","If I ___ (be) you, I would ask for a pay rise.",["were"],"Advice: If I were you, I would...","للنصيحة: If I were you."],
+["eg45","Sentences","order","Build the sentence.","What would you do if you won the lottery","What would you do if + past simple?"],
+["eg46","Grammar","fix","Fix the mistake: \"If it will rain tomorrow, we will stay home.\"",["If it rains tomorrow, we will stay home.","If it rain tomorrow, we will stay home.","If it rained tomorrow, we will stay home.","If it will rains tomorrow, we stay home."],"First conditional: present simple after 'if', not 'will'.","بعد if نستعمل المضارع."],
+];
+// spelling: [word, sentence, wrong1, wrong2, wrong3]
+const SPELL=[
+['certificate','The supplier sent the new certificate.','certifcate','sertificate','certificat'],
+['schedule','I have a very busy schedule.','schedual','shedule','scedule'],
+['punctual','I am always punctual.','punctul','punctuall','panctual'],
+['embarrassed','I felt embarrassed in the meeting.','embarassed','embarrased','embarresed'],
+['receive','Did you receive my email?','recieve','receve','resieve'],
+['necessary','Is kindergarten necessary?','neccessary','necessery','nesessary'],
+['colleague','My colleague helped me.','collegue','colleage','coleague'],
+['souvenir','I bought a souvenir in Istanbul.','souvenier','suvenir','souveneer'],
+['frustrated','I feel frustrated when people are late.','frustated','frastrated','frusterated'],
+['overwhelmed','I felt overwhelmed last week.','overwelmed','overwhelmd','overwhelemed'],
+['appointment','I have a doctor\'s appointment.','apointment','appointmant','appoinment'],
+['responsible','She is a responsible person.','responsable','responsibel','risponsible'],
+['opportunity','It is a great opportunity.','oppurtunity','opportunaty','oportunity'],
+['environment','We work in a friendly environment.','enviroment','environmant','envirenment'],
+['unemployment','Unemployment is high.','unemploymant','unimployment','unemployement'],
+['kindergarten','My son goes to kindergarten.','kindergarden','kindergartin','kindergartan'],
+['generous','Generosity is good. He is generous.','generouse','genirous','generus'],
+['believe','I believe in hard work.','beleive','belive','beleave'],
+['different','We have different opinions.','diffrent','diferent','differant'],
+['beautiful','It is a beautiful country.','beatiful','beautifull','beutiful'],
+['Wednesday','Can we meet on Wednesday?','Wensday','Wednsday','Wedensday'],
+['February','My contract starts in February.','Febuary','Februery','Febraury'],
+['tomorrow','I can start working out tomorrow.','tommorow','tomorow','tommorrow'],
+['address','What is the supplier\'s address?','adress','addres','adresse'],
+['interesting','The video was interesting.','intresting','interisting','interessting'],
+['guarantee','Money doesn\'t guarantee happiness.','garantee','guarentee','guarante'],
+['compliance','I work in quality and compliance.','complience','compliense','complaince'],
+['supplier','We changed our supplier.','suplier','supplyer','suppliar'],
+['quality','Quality is everyone\'s job.','qualaty','quallity','qualitty'],
+['pharmacy','I worked at a pharmacy.','pharmacie','farmacy','pharmasy'],
+['pollution','There is a lot of pollution.','polution','pollusion','polloution'],
+['psychological','Psychological health is important.','psycological','phsychological','psychologycal'],
+['cholesterol','High cholesterol is dangerous.','colesterol','cholestrol','cholesterole'],
+['independent','We teach children to be independent.','independant','indipendent','independint'],
+['business','He started his own business.','buisness','bussiness','busness'],
+['government','The government should help.','goverment','governmant','govermant'],
+['accommodation','We booked our accommodation.','accomodation','acommodation','accommadation'],
+['procedure','Follow the procedure.','procedur','proceedure','procidure'],
+['calendar','Check the calendar.','calender','calandar','calander'],
+['recommend','I recommend this book.','recomend','reccommend','reccomend'],
+['definitely','I will definitely come.','definately','definitly','difinitely'],
+['experience','Older people have more experience.','experiance','expirience','experence'],
+['retirement','The video talks about early retirement.','retirment','retierment','retiremant'],
+['pension','Is the pension enough?','pention','pansion','pensoin'],
+['savings','I keep my savings in the bank.','savins','saveings','savngs'],
+['investment','Gold is a good investment.','investmant','invesment','investement'],
+['entrepreneur','She is a young entrepreneur.','entrepeneur','enterpreneur','entreprenuer'],
+['distributor','I am the distributor in America.','distributer','distrebutor','distributour'],
+['competition','There is a lot of competition.','competion','compitition','competetion'],
+['reputation','French products have a good reputation.','repitation','reputasion','reputaion'],
+['investor','We are looking for an investor.','invester','investore','invistor'],
+['subscription','I pay for the subscription.','subscribtion','supscription','subscripsion'],
+['genre','Mystery is my favourite genre.','genra','jenre','gendre'],
+['imagination','Reading develops your imagination.','imagenation','imaginetion','immagination'],
+['convenient','E-books are convenient.','convinient','conveniant','convenent'],
+['library','We have a library at work.','libary','librery','liberary'],
+['vocabulary','Reading helps you expand your vocabulary.','vocabulery','vocabolary','vocabullary'],
+['knowledge','Reading gives us more knowledge.','knowlege','knowladge','nowledge'],
+['ancestor','I would love to meet my ancestors.','ancester','ancestore','anchestor'],
+['descendant','He is a descendant of a famous family.','descendent','decendant','discendant'],
+['consequence','Every action has a consequence.','consequense','concequence','consiquence'],
+['century','I would like to live in another century.','centery','sentury','centuary'],
+['historical','The pyramids are a historical site.','histerical','historicle','historycal'],
+['gradually','You can learn English gradually.','graduly','gradualy','graduelly'],
+];
+// listening: [id, [[speaker,text],...], question, options (correct first)]
+const LISTEN=[
+['l1',[['A','How was your weekend?'],['B','Busy! On Saturday I took my son to the barber, and on Sunday we visited my parents.']],'When did the man visit his parents?',['On Sunday','On Saturday','On Friday','He didn\'t visit them']],
+['l2',[['N','The supplier\'s ISO 9001 certificate expired last month. Please ask them to send the updated one by Thursday.']],'What does the manager want?',['The updated certificate by Thursday','A new supplier','A meeting on Thursday','An audit next month']],
+['l3',[['A','I can\'t sleep early, and I\'m always tired during the day.'],['B','You should stop drinking coffee late at night, and try walking for thirty minutes every day.']],'What advice does he give?',['Stop late coffee and walk every day','Drink more coffee','Go to bed at midnight','Join a gym']],
+['l4',[['N','I\'m a strict planner. Before every trip, I read about the place and make a checklist of the most important sites. But last summer, when we arrived, our plans fell apart because of the rain.']],'Why did the plans fall apart?',['Because of the rain','Because the hotel was full','Because they lost the checklist','Because the flight was late']],
+['l5',[['B','Do you prefer shopping online or in person?'],['A','Online. It saves time and I can compare prices. But I always read the reviews first, because I got scammed once.']],'Why does she always read reviews?',['She was scammed before','She likes writing reviews','Reviews are free','Her friend told her to']],
+['l6',[['N','Sorry, I\'ll be about fifteen minutes late for the meeting. My bus broke down. Could we start at ten fifteen instead of ten?']],'What time does the speaker want to start?',['10:15','10:00','10:50','9:45']],
+['l7',[['A','Do you and your brother see eye to eye?'],['B','Not really. We butt heads about politics, but we get along well most of the time.']],'What do the brothers disagree about?',['Politics','Money','Football','Work']],
+['l8',[['N','My financial goal this year is to save for a car. I made an annual budget, but I spend about forty dollars a week on coffee and snacks, which is too much.']],'What is the speaker saving for?',['A car','A house','A trip','A coffee machine']],
+['l9',[['N','In my opinion, education should be free, because it reduces poverty and gives everyone the chance to build a successful career.']],'Why should education be free, according to the speaker?',['It reduces poverty and gives everyone a chance','It is cheap for the government','Teachers want it','Universities are full']],
+['l10',[['B','What\'s the best advice you\'ve ever received?'],['A','My grandmother told me: don\'t judge a book by its cover. First impressions are not always right.']],'Who gave her the advice?',['Her grandmother','Her mother','Her teacher','Her manager']],
+['l11',[['N','During the audit, the auditor found two minor nonconformities. We need to send the corrective action plan within thirty days.']],'How long do they have to send the plan?',['30 days','13 days','3 days','2 weeks']],
+['l12',[['A','Are you a morning person?'],['B','Yes. I wake up at five fifty-five, pray, and get ready in ten minutes. Then I drive to work.']],'How long does it take him to get ready?',['10 minutes','15 minutes','5 minutes','55 minutes']],
+['l13',[['N','My sister collects fridge magnets. She buys one from every country she visits, and now she has more than eighty.']],'How many magnets does she have?',['More than 80','About 18','Exactly 8','More than 800']],
+['l14',[['N','I tried following a diet two months ago, but I couldn\'t control myself. Now I just walk every evening and eat less sugar.']],'What does the speaker do now?',['Walks every evening and eats less sugar','Follows a strict diet','Goes to the gym every day','Skips breakfast']],
+['l15',[['B','Can we reschedule our call to Wednesday?'],['A','Wednesday is difficult for me. How about Thursday morning?'],['B','Perfect, Thursday morning then.']],'When will they have the call?',['Thursday morning','Wednesday','Thursday evening','Today']],
+['l16',[['N','Older people are often afraid of making mistakes, so they limit their creativity. Children just try things without worrying.']],'Why are older people less creative, according to the speaker?',['They are afraid of making mistakes','They are always tired','They don\'t like children','They have no free time']],
+['l17',[['A','How do you unwind after a long day?'],['B','I have a cup of tea with my family and we catch up on everyone\'s day. I try not to spend too long on TV.']],'What does he try NOT to do?',['Spend too long on TV','Drink tea','Talk to his family','Go to bed late']],
+['l18',[['N','Our new colleague is very approachable. She always smiles, and she\'s happy to help when someone has a problem with the system.']],'What is the new colleague like?',['Friendly and helpful','Shy and quiet','Often late','Very strict']],
+['l19',[['A','When do you want to retire?'],['B','I\'d like to retire at sixty. Then I want to take up gardening and visit the old Islamic capitals.']],'What hobby does he want to take up?',['Gardening','Knitting','Skydiving','Painting']],
+['l20',[['N','In some countries, the retirement age is sixty-five for men and sixty-two for women, but the government wants to raise it.']],'What is the retirement age for women?',['62','65','60','52']],
+['l21',[['A','Long time no see! How is work?'],['B','Busy. I have been working at the same company for twelve years now, and I hope to change jobs soon.']],'How long has he worked at the company?',['12 years','2 years','20 years','6 years']],
+['l22',[['B','Do you want to be your own boss?'],['A','Yes! I\'m starting a small cosmetics company. I\'m going to ship the products from a factory in France and sell them on Amazon.']],'Where will she sell the products?',['On Amazon','In a shop in Paris','On Facebook only','In the Gulf']],
+['l23',[['N','I needed about five thousand dollars of capital. I didn\'t want to take out a loan, so I used my own savings and asked my brother to invest.']],'How did the speaker get the money?',['Own savings and money from his brother','A bank loan','A government grant','He sold his car']],
+['l24',[['A','How did people hear about your café?'],['B','Mostly word of mouth. Our loyal customers told their friends. We also reached out to a famous food blogger, and it was worth the money.']],'How did most people hear about the café?',['Word of mouth','TV adverts','Radio','Posters in the street']],
+['l25',[['B','Do you prefer printed books or e-books?'],['A','I used to prefer printed books, but nowadays I read e-books. They\'re convenient because I don\'t need to carry books everywhere.']],'Why does she prefer e-books now?',['They are convenient to carry.','They are cheaper.','Her eyes are better.','Her library closed.']],
+['l26',[['N','When I can\'t sleep, I listen to an audiobook. Audiobooks are also great when I\'m driving to work, because I spend about an hour on the road every day.']],'When does the speaker listen to audiobooks?',['When he can\'t sleep and when he drives','Only at work','Only on holiday','When he cooks']],
+['l27',[['A','Do you think social media affects our attention span?'],['B','Definitely. People want information quickly. They watch short videos and don\'t put their phones down even for a minute.']],'What does he say about people and phones?',['They don\'t put their phones down even for a minute.','They only use phones at work.','They read long books on phones.','They turn phones off at night.']],
+['l28',[['B','If you found a time machine, would you go to the past or the future?'],['A','The future! I want to see what my life will look like in twenty years. But I\'d want a round trip, not a one-way ticket.']],'What kind of trip does she want?',['A round trip','A one-way ticket','A trip to the past','No trip at all']],
+['l29',[['N','If I could turn back the clock, I would tell my ten-year-old self: don\'t overthink, and learn English step by step. You can achieve anything, even if you fail sometimes.']],'What advice would he give his younger self?',['Don\'t overthink and learn step by step','Never fail','Study only maths','Travel more']],
+['l30',[['A','Did you hear about the bullying at my son\'s school?'],['B','Yes. Did you tell the teachers?'],['A','I did, and they spoke to the boy\'s parents. Now it\'s much better.']],'What did the mother do?',['She told the teachers.','She moved her son to another school.','She called the police.','She did nothing.']],
+];
+// dictation and read-aloud sentences
+const SENT=['I go to the gym after work.','My brother is twenty years old.','She doesn\'t drink coffee at night.','We don\'t see eye to eye on this.','Could you send me the updated certificate?','I have known him since university.','If I had more time, I would travel more.','I enjoy shopping with my son.','The meeting was rescheduled to Thursday.','I finished school ten years ago.','She always gives me good advice.','I usually have eggs for breakfast.','Online shopping is easier than shopping in person.','I am used to waking up early.','He wants to improve his English.','Money doesn\'t grow on trees.','I trust my gut feeling.','I work in quality and compliance.','My mother is a caring person with wisdom.','When something unusual happens, I think outside the box.','I have been working at the company for twelve years.','I want to save up money for my retirement.','What is on your bucket list?','I need to earn people\'s trust.','I haven\'t thought of the logo yet.','There is a gap in the market.','It is free to borrow books from the library.','Reading develops your imagination.','I have never tried reading an e-book.','If I could turn back the clock, I would study harder.','Every action has a consequence.','I would like to meet my ancestors.'];
+const SPEAK=[
+['Are you a morning person or a night person? Why?',['I\'m used to waking up early','the first thing I do is']],
+['Who do you look up to in your family, and why?',['I look up to','caring','wisdom']],
+['Do you see eye to eye with your siblings, or do you butt heads?',['see eye to eye','butt heads','we have different opinions']],
+['Would you describe yourself as a saver or a spender?',['frugal','splurge','I budget yearly']],
+['What makes a good life partner? What is a red flag?',['red flag','green flag','honest and kind']],
+['How do you maintain a good friendship?',['catch up','stay in touch','a friend in need']],
+['Do you prefer shopping online or in person? Why?',['convenient','compare prices','read reviews']],
+['Describe your eating habits. Are they healthy?',['I tried dieting','I don\'t have control','work out']],
+['Do you prefer planning every detail of a trip, or going with the flow?',['strict planner','go with the flow','sightseeing']],
+['Should education be free? Why or why not?',['In my opinion','affordable','a promising future']],
+['How do you manage your time when you are very busy?',['a busy schedule','run errands','reschedule']],
+['Who do you ask for advice, and what is the best advice you ever received?',['advice (noun)','advise (verb)','trust my gut']],
+['Do people become less creative as they get older?',['think outside the box','afraid of making mistakes','perfectionist']],
+['Tell me about a problem at work last week and how you solved it.',['supplier','certificate','I followed up']],
+['What do you do when someone interrupts you?',['could I just finish my point','it distracts me','set boundaries']],
+['Describe a time you felt embarrassed.',['I blushed','my cheeks turned red','I stayed silent']],
+['Do you want to work until retirement age? Why or why not?',['retire','golden years','slow down']],
+['What three things are on your bucket list?',['bucket list','before I kick the bucket','take up']],
+['How can young people save up for retirement? Is a pension enough?',['save up','pension','cost of living','invest']],
+['Do you want to be your own boss, or do you prefer working for a company? Why?',['be my own boss','I would rather','take a risk']],
+['If you started a business, how would it stand out from the crowd?',['stand out from the crowd','gap in the market','loyal customers']],
+['Would you take out a loan or look for an investor? Why?',['capital','take out a loan','investor','profit']],
+['Do you prefer printed books, e-books or audiobooks? Why?',['nowadays I prefer','convenient','curl up with a good book']],
+['Do you think people have a shorter attention span because of social media?',['attention span','distracting','a piece of cake']],
+['What kind of books do you like to read, and how do you choose them?',['genre','judge a book by its cover','expand my vocabulary']],
+['If you found a time machine tomorrow, would you travel to the past or the future? Why?',['If I found...','I would','round trip','turn back the clock']],
+['What advice would you give your 10-year-old self?',['I would tell him','step by step','don\'t overthink']],
+['Is there something you regret? What would you change if you could go back?',['I wish I had...','If I had..., I would have...','live in the moment']],
+];
+const SECS=[['q','Questions','أسئلة'],['r','Reading','قراءة'],['g','Grammar','قواعد'],['s','Spelling','إملاء'],['l','Listening','استماع'],['k','Speaking','محادثة']];
+const PASS=[
+['A busy morning','Omar is a quality engineer at a food company. He wakes up at 5:30, prays, and gets ready in fifteen minutes. Then he drives to the bus stop and takes the company bus, which takes about forty-five minutes. He starts work at 7:30. The first thing he does is check the supplier certificates that arrived the day before. After that, he has a short meeting with the production team. Omar finishes work at 4:00, but his day is not over. He runs errands, buys what the family needs and helps his children with their homework. In the evening, he usually spends too much time on his phone. He wants to cut down on it, because he often goes to bed late and feels tired the next day.',[
+['What time does Omar start work?',['7:30','5:30','6:15','4:00'],'"He starts work at 7:30."'],
+['How does Omar get to work?',['He drives to the bus stop and takes the company bus.','He drives his car all the way.','He walks to work.','He takes a taxi.'],'"He drives to the bus stop and takes the company bus."'],
+['What is the first thing Omar does at work?',['He checks supplier certificates.','He has a meeting with his manager.','He answers customer emails.','He prays.'],'"The first thing he does is check the supplier certificates."'],
+['In the text, "cut down on" means:',['use or do less of something','stop forever','repair','buy more of something'],'Cut down on = reduce.'],
+['Why does Omar often feel tired?',['He goes to bed late because of his phone.','He works twelve hours a day.','The bus journey is very long.','He does not eat breakfast.'],'"...he often goes to bed late and feels tired the next day."']]],
+['Saving for a goal','Lina and her husband want to buy a car next year, so they decided to make a budget. Every month, when the salary comes, they put 300 dollars into a savings account before they spend anything. Lina used to buy coffee four times a week, but now she makes it at home. "It saves me about forty dollars a month," she says. Her husband is more of a spender. He likes buying new gadgets, and sometimes he splurges on things they don\'t need. They don\'t always see eye to eye about money, but they agree on one thing: they will not take out a loan. They want to pay for the car with their own savings.',[
+['Why did Lina and her husband make a budget?',['They want to buy a car.','They want to buy a house.','They have a big loan.','They want to travel.'],'"They want to buy a car next year, so they decided to make a budget."'],
+['How much do they save every month?',['300 dollars','40 dollars','400 dollars','30 dollars'],'"...they put 300 dollars into a savings account."'],
+['What did Lina change?',['She makes coffee at home.','She stopped drinking coffee.','She buys cheaper clothes.','She found a new job.'],'"...but now she makes it at home."'],
+['Which word describes Lina\'s husband?',['a spender','a saver','stingy','frugal'],'"Her husband is more of a spender."'],
+['What do they both agree on?',['They will not take out a loan.','They will buy gadgets.','They will stop budgeting.','Coffee is too expensive.'],'"...they agree on one thing: they will not take out a loan."']]],
+['A good friend','I have known Sami since I was eighteen. We studied at the same university, and after we graduated, I found a job at a company and told him to apply. He joined ten days after me. We are like two peas in a pod: we like the same food, the same football team and even the same jokes. Of course, we sometimes butt heads, but we never stay angry for long. Last year, when my father was in hospital, Sami visited every day and helped my family. That is when I understood the saying "A friend in need is a friend indeed." Now he lives in another city, but we catch up every week on the phone.',[
+['When did the writer meet Sami?',['When he was eighteen.','When he started work.','Ten days ago.','Last year.'],'"I have known Sami since I was eighteen."'],
+['How did Sami get his job?',['The writer told him to apply.','His father helped him.','He saw an advert on TV.','He started his own company.'],'"...I found a job at a company and told him to apply."'],
+['"Two peas in a pod" means they are:',['very similar','always arguing','neighbours','very different'],'Two peas in a pod = very alike.'],
+['What did Sami do last year?',['He visited the writer\'s father in hospital every day.','He moved to another country.','He lent the writer money.','He changed his job.'],'"...Sami visited every day and helped my family."'],
+['How do they stay in touch now?',['They talk on the phone every week.','They work in the same office.','They meet every day.','They send letters.'],'"...we catch up every week on the phone."']]],
+['Online or in a shop?','More and more people shop online. It is convenient, it saves time, and you can compare prices from many websites. However, online shopping has some problems. Sometimes the product looks different when it arrives, and returning it can take a long time. Many reviews are also fake, so it is hard to know what is true. Some people say that paying by card on a phone makes them spend more, because they don\'t feel the money leaving their pocket. In a shop, you can touch and try the product before you buy it. For clothes and shoes, many people still prefer shopping in person, especially when they shop with their children.',[
+['Which is NOT an advantage of online shopping in the text?',['You can touch the product.','It is convenient.','It saves time.','You can compare prices.'],'Touching the product is an advantage of shops.'],
+['What is a problem with reviews?',['Many of them are fake.','They are too long.','They are only in English.','They are expensive.'],'"Many reviews are also fake."'],
+['Why do some people spend more when paying by phone?',['They don\'t feel the money leaving their pocket.','Prices online are higher.','Delivery is expensive.','They buy for other people.'],'"...they don\'t feel the money leaving their pocket."'],
+['What can you do in a shop that is difficult online?',['Try the product before buying.','Read reviews.','Compare many prices.','Pay later.'],'"In a shop, you can touch and try the product."'],
+['For which products do many people prefer shops?',['Clothes and shoes','Books','Electronics','Food delivery'],'"For clothes and shoes, many people still prefer shopping in person."']]],
+['The supplier audit','Last month, our team did an audit at one of our main suppliers. The supplier makes plastic parts for our products. We checked their procedures, their calibration records and their ISO 9001 certificate. The certificate was valid, but we found two minor nonconformities. First, two measuring instruments were not calibrated on time. Second, some workers did not follow the latest version of a work instruction. The supplier\'s manager was very cooperative. He agreed to send a corrective action plan within thirty days. We will check the actions during the next visit in March. If the problems happen again, we may look for a second supplier.',[
+['What does the supplier make?',['Plastic parts','Food products','Measuring instruments','Software'],'"The supplier makes plastic parts for our products."'],
+['Was the ISO 9001 certificate valid?',['Yes, it was valid.','No, it had expired.','The text doesn\'t say.','They didn\'t check it.'],'"The certificate was valid."'],
+['How many nonconformities did they find?',['Two minor ones','One major one','None','Thirty'],'"...we found two minor nonconformities."'],
+['What will the supplier send?',['A corrective action plan within thirty days','A new certificate','Free parts','A calibration machine'],'"He agreed to send a corrective action plan within thirty days."'],
+['What may happen if the problems happen again?',['They may look for a second supplier.','They will close the factory.','The manager will lose his job.','They will stop all audits.'],'"If the problems happen again, we may look for a second supplier."']]],
+['A healthy change','Two months ago, Karim decided to change his eating habits. He used to eat fast food at work and drink sugary drinks every afternoon. He tried a strict diet, but after one week he gave up. "I didn\'t have control," he says. Then a doctor gave him simple advice: don\'t stop everything, just make small changes. Now Karim brings food from home, drinks water instead of soda, and walks for thirty minutes every evening. He has lost four kilos, but for him the most important thing is that he feels more energetic. His doctor also told him that diabetes runs in his family, so being healthy is not only about weight.',[
+['What did Karim use to drink every afternoon?',['Sugary drinks','Water','Coffee','Tea'],'"...drink sugary drinks every afternoon."'],
+['What happened with the strict diet?',['He gave up after one week.','He lost ten kilos.','He followed it for two months.','His doctor told him to start it.'],'"...after one week he gave up."'],
+['What was the doctor\'s advice?',['Make small changes.','Stop eating completely.','Go to the gym every day.','Eat only fast food.'],'"...just make small changes."'],
+['What is most important for Karim?',['He feels more energetic.','He lost four kilos.','He can eat fast food again.','He saves money.'],'"...for him the most important thing is that he feels more energetic."'],
+['"Diabetes runs in his family" means:',['Other people in his family have had diabetes.','His family members are runners.','Nobody in his family is sick.','His family owns a clinic.'],'Run in the family = common among relatives.']]],
+['Planning a trip','Hana is a strict planner. Before every trip, she reads about the place and makes a checklist of the most important sites. Last summer she went to Istanbul with her husband and children. They stayed in a small apartment because they wanted to live like locals. On the first day, everything went well: they visited historical mosques and ate traditional food. But on the second day it rained heavily, and their plans fell apart. Instead of being frustrated, they went with the flow and spent the day in a museum and a shopping centre. Hana bought fridge magnets as souvenirs, as she does in every country she visits.',[
+['What does Hana do before every trip?',['She makes a checklist of important sites.','She books a luxury hotel.','She goes with the flow.','She buys souvenirs.'],'"...makes a checklist of the most important sites."'],
+['Why did they stay in an apartment?',['They wanted to live like locals.','Hotels were full.','It was cheaper than camping.','Her husband works there.'],'"...because they wanted to live like locals."'],
+['What happened on the second day?',['It rained heavily.','They got lost.','Her son was sick.','The museum was closed.'],'"...on the second day it rained heavily."'],
+['How did they react?',['They went with the flow.','They went home early.','They were very angry.','They stayed in the apartment.'],'"...they went with the flow and spent the day in a museum."'],
+['What does Hana collect?',['Fridge magnets','Keychains','Postcards','Coins'],'"Hana bought fridge magnets as souvenirs."']]],
+['Is education the key?','In many countries, education is seen as the key to a better future. It increases people\'s knowledge, helps them build successful careers and can reduce poverty. However, education is not free everywhere. In some countries, university fees are very high, especially for medical majors, and many young people cannot afford them. Some students take a gap year to work and save money before university. Others study a subject they don\'t enjoy because of pressure from society. Experts say that schools should also teach skills like creativity and problem-solving, not only correct answers, because the job market is changing quickly.',[
+['According to the text, education can:',['reduce poverty','make everyone rich','replace work experience','stop technology'],'"...and can reduce poverty."'],
+['Which majors are especially expensive?',['Medical majors','Art majors','Business majors','Language majors'],'"...especially for medical majors."'],
+['Why do some students take a gap year?',['To work and save money','To travel for fun only','Because they failed exams','To get married'],'"...take a gap year to work and save money before university."'],
+['Why do some students study a subject they don\'t enjoy?',['Pressure from society','Free fees','Their friends study it','It is easier'],'"...because of pressure from society."'],
+['What do experts want schools to teach?',['Creativity and problem-solving','Only correct answers','More homework','Longer school days'],'"...schools should also teach skills like creativity and problem-solving."']]],
+['An early retirement','Mr. Haddad worked as an engineer for thirty years. At fifty-eight, he decided to hang up his boots, two years before the official retirement age. Many friends thought it was a strange decision, but he had planned it for a long time. Since he was young, he had saved a small amount every month and invested some of it in gold. Now his pension and savings are enough to pay for the cost of living. In his golden years, he wants to slow down, spend time with his grandchildren and take up a new hobby: gardening. He also has a bucket list. The first thing on it is visiting the historical Islamic capitals.',[
+['How old was Mr. Haddad when he retired?',['58','60','30','65'],'"At fifty-eight, he decided to hang up his boots."'],
+['"Hang up his boots" means:',['retire','buy new shoes','start a new job','go hiking'],'Hang up your boots = stop working.'],
+['How did he prepare for retirement?',['He saved every month and invested in gold.','He took out a big loan.','He sold his house.','He started a business.'],'"...he had saved a small amount every month and invested some of it in gold."'],
+['What new hobby will he take up?',['Gardening','Knitting','Painting','Skydiving'],'"...take up a new hobby: gardening."'],
+['What is first on his bucket list?',['Visiting historical Islamic capitals','Seeing his grandchildren','Buying a car','Learning English'],'"The first thing on it is visiting the historical Islamic capitals."']]],
+['Starting a small café','Nour always wanted to be her own boss. Last year she noticed a gap in the market in her neighbourhood: there was no quiet café for students to study. She needed about eight thousand dollars of capital. Instead of taking out a loan, she used her savings and her brother invested the rest. In the first three months, she made a small loss, but she didn\'t give up. To stand out from the crowd, she offered free Wi-Fi and a discount for loyal customers. She also reached out to a famous food blogger, and it was worth the money. Now most new customers come by word of mouth, and she is thinking of expanding.',[
+['What gap in the market did Nour notice?',['There was no quiet café for students.','There were no restaurants.','Coffee was too expensive.','There was no internet in the area.'],'"...there was no quiet café for students to study."'],
+['How did she get the capital?',['Her savings and her brother\'s investment','A bank loan','A government grant','Selling her car'],'"...she used her savings and her brother invested the rest."'],
+['What happened in the first three months?',['She made a small loss.','She made a big profit.','She closed the café.','She opened a second branch.'],'"In the first three months, she made a small loss."'],
+['How did she stand out from the crowd?',['Free Wi-Fi and discounts for loyal customers','The cheapest coffee in the city','Live music every night','A very big menu'],'"...she offered free Wi-Fi and a discount for loyal customers."'],
+['How do most new customers hear about the café now?',['Word of mouth','TV adverts','Posters','Radio'],'"Now most new customers come by word of mouth."']]],
+['Asking for advice','When Rami has a problem, he usually asks his mother for advice. She is older and has more experience of life. "She always gives me good advice about family," he says. But for technology, he prefers to ask his younger colleagues. Last month, he had two job offers: one paid really well, and the other was something he genuinely enjoyed. His mother advised him to follow his heart, but his friend said salary is more important. In the end, Rami trusted his gut and chose the job he enjoyed. "We work better when we do what we love," he explains. So far, he does not regret his decision.',[
+['Who does Rami usually ask for advice about family?',['His mother','His colleagues','His manager','His brother'],'"...he usually asks his mother for advice."'],
+['Who does he ask about technology?',['His younger colleagues','His mother','His friend\'s father','A teacher'],'"...for technology, he prefers to ask his younger colleagues."'],
+['What did his friend say?',['Salary is more important.','Follow your heart.','Don\'t change jobs.','Ask your mother.'],'"...his friend said salary is more important."'],
+['"Trusted his gut" means he:',['followed his feeling','asked a doctor','chose the higher salary','waited a long time'],'Trust your gut = follow your instinct.'],
+['How does Rami feel about his decision?',['He does not regret it.','He regrets it.','He is not sure.','He wants to change again.'],'"So far, he does not regret his decision."']]],
+['Being on time','In some cultures, people measure time in minutes; in others, being fifteen minutes late is normal. Ahmad works at a kindergarten, so he must be punctual: the children arrive at 7:45 and someone must be there. When something unusual happens, like a traffic accident on his way, he calls the principal and explains. He gets frustrated when colleagues interrupt him in meetings, but he has learned to stay calm and say, "Could I just finish my point?" Once, he had to reschedule a dentist appointment three times because of work. The clinic made him wait until the last appointment of the day.',[
+['Why must Ahmad be punctual?',['Children arrive at 7:45 and someone must be there.','His manager is very strict.','He lives far from work.','He has many meetings.'],'"...the children arrive at 7:45 and someone must be there."'],
+['What does he do if he will be late?',['He calls the principal.','He sends an email to parents.','He takes a taxi.','He does nothing.'],'"...he calls the principal and explains."'],
+['What makes him frustrated?',['Colleagues interrupting him in meetings','Children crying','Traffic every day','Long holidays'],'"He gets frustrated when colleagues interrupt him in meetings."'],
+['How many times did he reschedule the dentist?',['Three times','Once','Twice','Five times'],'"...reschedule a dentist appointment three times."'],
+['What did the clinic do?',['Made him wait until the last appointment','Cancelled his treatment','Gave him a discount','Called his manager'],'"The clinic made him wait until the last appointment of the day."']]],
+['Books or screens?','Nadia used to love curling up with a good book before bed. She enjoyed turning the pages and choosing books from the library, where it is free to borrow as many books as you need. But two years ago she switched to e-books. "They are convenient," she says. "I can carry fifty books on one device, and I don\'t waste paper." She also listens to audiobooks when she drives to work. Her brother thinks printed books will never become a thing of the past. He says screens are distracting and that social media is making our attention span shorter. They don\'t see eye to eye, but they agree on one thing: reading in any form expands your vocabulary and develops your imagination.',[
+['What did Nadia use to do before bed?',['Read a printed book','Listen to music','Watch short videos','Go for a walk'],'"Nadia used to love curling up with a good book before bed."'],
+['Why does she like e-books?',['They are convenient and save paper.','They are free.','Her brother gave her one.','Her eyes are tired.'],'"They are convenient... I don\'t waste paper."'],
+['When does she listen to audiobooks?',['When she drives to work','Before bed','At the library','During meetings'],'"She also listens to audiobooks when she drives to work."'],
+['What does her brother think about screens?',['They are distracting.','They are better than books.','They are cheap.','They help you sleep.'],'"He says screens are distracting."'],
+['"A thing of the past" means:',['something no longer common or used','something very old and valuable','something you remember','something from history class'],'A thing of the past = no longer used.']]],
+['A ticket to the past','Imagine you found a time machine in your garage. Would you buy a round trip or a one-way ticket? Sami, a 35-year-old engineer, says he would go back to meet his ancestors and see a historical event with his own eyes. "But I would be careful," he says. "Because of the butterfly effect, one small change could alter the whole timeline and have serious consequences." His wife, Rana, prefers the future. She wants to meet her descendants and see what life will look like in a hundred years. Their daughter thinks they are both overthinking. "If I could turn back the clock, I would just tell my younger self to live in the moment," she laughs. "Time goes by in the blink of an eye."',[
+['Where would Sami travel?',['To the past, to meet his ancestors','To the future','Nowhere','To another country'],'"...he would go back to meet his ancestors."'],
+['Why would Sami be careful?',['A small change could have serious consequences.','Time machines are expensive.','He is scared of flying.','His wife doesn\'t agree.'],'"...one small change could alter the whole timeline and have serious consequences."'],
+['What does Rana want to see?',['Her descendants and life in the future','The pyramids','Her ancestors','Her old school'],'"She wants to meet her descendants and see what life will look like in a hundred years."'],
+['What does their daughter think?',['They are both overthinking.','Time travel is dangerous.','The future is boring.','They should buy a time machine.'],'"Their daughter thinks they are both overthinking."'],
+['"In the blink of an eye" means:',['very quickly','very slowly','with closed eyes','at night'],'In the blink of an eye = in a second.']]],
+];
+
+const ITEMS={};
+PASS.forEach((p,pi)=>p[2].forEach((q,qi)=>ITEMS['r'+pi+'_'+qi]={id:'r'+pi+'_'+qi,sec:'r',cat:'Reading',type:'mc',pass:pi,q:q[0],data:q[1],e:q[2]}));
+BANK.forEach(b=>ITEMS[b[0]]={id:b[0],sec:(b[1]==='Grammar'||b[1]==='Sentences')?'g':'q',cat:b[1],type:b[2],q:b[3],data:b[4],e:b[5],ar:b[6]});
+SPELL.forEach(w=>ITEMS['s-'+w[0]]={id:'s-'+w[0],sec:'s',cat:'Spelling',type:'spell',word:w[0],sent:w[1],data:[w[0],w[2],w[3],w[4]],e:'Correct spelling: '+w[0]+'.'});
+LISTEN.forEach(l=>ITEMS[l[0]]={id:l[0],sec:'l',cat:'Listening',type:'listen',lines:l[1],q:l[2],data:l[3],e:'Read the transcript to check what you heard.'});
+SENT.forEach((s,i)=>ITEMS['d'+i]={id:'d'+i,sec:'l',cat:'Dictation',type:'dict',sent:s,data:s,e:'Listen again and compare word by word.'});
+const LS='dailyEnglish.v2';
+let S;try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){S={}}
+S.days=S.days||{};S.missed=S.missed||{};
+try{const o=JSON.parse(localStorage.getItem('dailyEnglish.v1'));if(o&&!S.migrated){for(const[k,d]of Object.entries(o.days||{}))if(d.done&&!S.days[k])S.days[k]={done:1,pct:d.ans.filter(a=>a.ok).length/12,old:1};Object.assign(S.missed,o.missed||{});S.migrated=1}}catch(e){}
+let DB=null,UID=null,dayKey=null,syncState='';const wq={};let st0=null;
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const remoteSave=k=>{if(!DB||!UID)return;const val=k==='meta'?{k:'meta',missed:JSON.stringify(S.missed),t:Date.now()}:S.days[k]?{k,v:JSON.stringify(S.days[k]),t:Date.now()}:null;if(!val)return;const path='data/users/'+UID+'/'+(k==='meta'?'meta':'d'+k);wq[k]=(wq[k]||Promise.resolve()).then(()=>DB.doc(path).set(val)).catch(()=>{})};
+let saveT=null;
+const save=()=>{saveLocal();if(!DB)return;clearTimeout(saveT);saveT=setTimeout(()=>{if(!practice)remoteSave(dayKey||today);remoteSave('meta')},700)};
+const answered=d=>d&&d.sec?Object.values(d.sec).reduce((n,s)=>n+s.ans.length,0)+(d.k&&d.k.read!=null?1:0)+(d.k&&d.k.talk?1:0):-1;
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=key(new Date());
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rng=seed=>{let h=2166136261;for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;let s=(h>>>0)%2147483646+1;const f=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<12;i++)f();return f};
+const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const CON={"don't":'do not',"doesn't":'does not',"didn't":'did not',"i'm":'i am',"can't":'cannot',"won't":'will not',"isn't":'is not',"aren't":'are not',"haven't":'have not',"it's":'it is',"i'll":'i will',"we're":'we are',"you're":'you are',"i've":'i have',"couldn't":'could not'};
+const NUM={'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','12':'twelve','15':'fifteen','20':'twenty','30':'thirty'};
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[.?!,;:"]/g,'').replace(/\s+/g,' ').trim().split(' ').map(w=>CON[w]||NUM[w]||w).join(' ');
+function makeReading(r,seed){const dm=/^(\d{4})-(\d{2})-(\d{2})/.exec(seed||'');const FEAT={'2026-12-17':12,'2026-12-20':13};const pi=dm&&FEAT[dm[0]]!=null?FEAT[dm[0]]:dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%PASS.length:Math.floor(r()*PASS.length);return {pass:pi,items:PASS[pi][2].map((_,qi)=>({id:'r'+pi+'_'+qi,opts:shuffle([0,1,2,3],r)})),ans:[]}}
+function makeSet(seed){
+  const r=rng(seed),used=new Set(),sec={};
+  const pool=f=>shuffle(Object.values(ITEMS).filter(i=>f(i)&&!used.has(i.id)),r);
+  const take=(arr,list,n)=>{n=Math.min(n,5-arr.length);for(const i of list){if(n<=0)break;used.add(i.id);arr.push({id:i.id});n--}};
+  const NEWEST=new Set(['v83','v84','v85','v86','v87','v88','v89','v90','v91','v92','v93','v94','v95','v96','v97','p20','p21','g60','g61','g62','g63','g64','g65','g66','x19','x20','f19','f20','o19','o20','s-ancestor','s-descendant','s-consequence','s-century','s-historical','s-gradually','l28','l29','l30','d29','d30','d31']);
+  const RECENT=new Set(['v45','v46','v47','v48','v49','v50','v51','v52','v53','v54','v55','v56','p15','g44','g45','g46','g47','g48','g49','x13','x14','f13','f14','o13','o14','s-retirement','s-pension','s-savings','s-investment','l19','l20','l21','d20','d21','d22','v57','v58','v59','v60','v61','v62','v63','v64','v65','v66','v67','v68','v69','v70','p16','p17','g50','g51','g52','g53','g54','x15','x16','f15','f16','o15','o16','s-entrepreneur','s-distributor','s-competition','s-reputation','s-investor','s-subscription','l22','l23','l24','d23','d24','d25','v71','v72','v73','v74','v75','v76','v77','v78','v79','v80','v81','v82','p18','p19','g55','g56','g57','g58','g59','x17','x18','f17','f18','o17','o18','s-genre','s-imagination','s-convenient','s-library','s-vocabulary','s-knowledge','l25','l26','l27','d26','d27','d28','v83','v84','v85','v86','v87','v88','v89','v90','v91','v92','v93','v94','v95','v96','v97','p20','p21','g60','g61','g62','g63','g64','g65','g66','x19','x20','f19','f20','o19','o20','s-ancestor','s-descendant','s-consequence','s-century','s-historical','s-gradually','l28','l29','l30','d29','d30','d31']);
+  const plan={q:[[i=>i.cat==='Idioms'||i.cat==='Vocabulary',3],[i=>i.cat==='Phrases',2]],g:[[i=>i.type==='mc'&&i.sec==='g',1],[i=>i.type==='fix',1],[i=>i.type==='fill'&&i.sec==='g',1],[i=>i.type==='order',1]],s:[[i=>i.sec==='s',5]],l:[[i=>i.type==='listen',3],[i=>i.type==='dict',2]]};
+  for(const s of['q','g','s','l']){
+    const out=[];
+    const rev=shuffle(Object.keys(S.missed).filter(id=>ITEMS[id]&&ITEMS[id].sec===s),r).slice(0,s==='g'?1:2);
+    rev.forEach(id=>{used.add(id);out.push({id,rev:1})});
+    if(s==='g'){for(const pre of['gi','eg'])if(!out.some(o=>o.id.startsWith(pre)))take(out,pool(i=>i.id.startsWith(pre)),1)}
+    if(Date.now()<new Date(2026,11,27).getTime())take(out,pool(i=>i.sec===s&&NEWEST.has(i.id)),1);
+    if(Date.now()<new Date(2027,0,2).getTime())take(out,pool(i=>i.sec===s&&RECENT.has(i.id)),s==='l'?1:Math.max(0,2-out.filter(o=>NEWEST.has(o.id)).length+1));
+    let need=5-out.length;
+    for(const[f,n]of plan[s]){const k=Math.min(n,5-out.length);if(k>0)take(out,pool(f),k)}
+    if(out.length<5)take(out,pool(i=>i.sec===s),5-out.length);
+    out.forEach(o=>{const it=ITEMS[o.id];if(it.type==='order'||it.type==='dict')o.tiles=shuffle((it.type==='order'?it.data:it.sent).split(' '),r);if(Array.isArray(it.data))o.opts=shuffle(it.data.map((_,k)=>k),r)});
+    sec[s]={items:out,ans:[]};
+  }
+  sec.r=makeReading(r,/-\d+$/.test(seed)&&seed.length>10?'':seed);
+  return {sec,read:Math.floor(r()*SENT.length),talk:Math.floor(r()*SPEAK.length),k:{},done:0};
+}
+let practice=null;
+if(!S.days[today]||S.days[today].old){S.days[today]=makeSet(today);save()}
+if(!S.days[today].sec.r){S.days[today].sec.r=makeReading(rng(today+'-r'),today);S.days[today].done=0;save()}
+dayKey=today;
+const cur=()=>practice||S.days[dayKey];
+let revAt=null,view=null,sel=null,built=[],first=null,redraw=()=>{},TTS=null,DICT=null,SAMPLE=null,onDict=null,timer=null;
+const card=document.getElementById('card'),tabsEl=document.getElementById('tabs');
+document.getElementById('date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const scored=['q','r','g','s','l'];
+const secDone=(set,s)=>s==='k'?!!(set.k.read||set.k.talk):set.sec[s].ans.length>=set.sec[s].items.length;
+const total=set=>scored.reduce((n,s)=>n+set.sec[s].items.length,0);
+const score=set=>scored.reduce((n,s)=>n+set.sec[s].ans.filter(a=>a.ok).length,0);
+const counts=k=>{const d=S.days[k];return !!(d&&d.done&&(!d.doneOn||d.doneOn===k))};
+function streak(){let n=0,d=new Date();if(!counts(key(d)))d.setDate(d.getDate()-1);while(counts(key(d))){n++;d.setDate(d.getDate()-1)}return n}
+function bestStreak(){const ks=Object.keys(S.days).filter(counts).sort();let b=0,run=0,prev=null;for(const k of ks){const[y,m,dd]=k.split('-').map(Number);const t=Date.UTC(y,m-1,dd)/864e5;run=prev!=null&&t-prev===1?run+1:1;prev=t;if(run>b)b=run}return b}
+function header(){
+  const set=cur();
+  const sn=streak();document.getElementById('streak').textContent=sn;
+  document.getElementById('best').textContent=Math.max(sn,bestStreak());
+  const wk=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=key(d);wk.push('<i class="'+(counts(k)?'on':i===0?'now':'')+'" title="'+k+'">'+d.toLocaleDateString('en-GB',{weekday:'narrow'})+'</i>')}
+  document.getElementById('wk').innerHTML=wk.join('');
+  document.getElementById('revn').textContent=Object.keys(S.missed).length;
+  tabsEl.innerHTML=SECS.map(([s,en,ar])=>{const fin=secDone(set,s);let sub;
+    if(s==='k')sub=fin?'Done':'2 tasks';else{const a=set.sec[s].ans;sub=fin?a.filter(x=>x.ok).length+' / 5':a.length+' of 5'}
+    const dots=s==='k'?'':'<div class="dots">'+set.sec[s].items.map((_,i)=>{const a=set.sec[s].ans[i];return'<span class="dot '+(a?(a.ok?'r':a.fixed?'f':'w'):'')+'"></span>'}).join('')+'</div>';
+    return'<button class="tab'+(view===s?' on':'')+(fin?' fin':'')+'" data-s="'+s+'">'+en+'<small>'+sub+'</small>'+dots+'</button>'}).join('');
+  tabsEl.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{view=t.dataset.s;revAt=null;render()});
+}
+const WS=(()=>{try{return window.speechSynthesis||null}catch(e){return null}})();
+const hasAudio=()=>true;
+const AU=new Audio();AU.preload='auto';
+const playFile=(name,rate,fallback)=>{try{AU.pause();AU.src='audio/'+name+'.mp3';AU.playbackRate=rate||1;AU.preservesPitch=true;AU.webkitPreservesPitch=true;ast('Playing…');AU.onended=()=>ast('');AU.onerror=()=>{ast('');fallback&&fallback()};const p=AU.play();if(p)p.catch(e=>{if(e&&e.name==='NotAllowedError')ast('Tap Play again to start the audio.');else{ast('');fallback&&fallback()}})}catch(e){fallback&&fallback()}};
+const ast=m=>{const e=document.getElementById('ast');if(e)e.textContent=m};
+let ttsBroken=false;
+const wsVoice=i=>{try{const v=WS.getVoices().filter(v=>/^en[-_]/i.test(v.lang));return v.length?v[i%v.length]:null}catch(e){return null}};
+const wsSay=(lines,rate)=>new Promise(res=>{try{WS.cancel();let n=0;lines.forEach(([w,txt],k)=>{const u=new SpeechSynthesisUtterance(txt);u.lang='en-US';u.rate=(rate||1)*.95;const v=wsVoice(w==='A'?1:w==='B'?0:2);if(v)u.voice=v;if(w==='A')u.pitch=1.25;if(w==='B')u.pitch=.85;u.onend=u.onerror=()=>{if(++n===lines.length){ast('');res()}};WS.speak(u)});ast('Playing…')}catch(e){ast('Audio could not play in this browser. Use the transcript.');res()}});
+const speakAny=(lines,rate)=>{
+  if(TTS&&!ttsBroken){ast('Playing…');const p=lines.length===1&&lines[0][0]!=='A'&&lines[0][0]!=='B'?TTS.speak(lines[0][1],{language:'en',rate}):TTS.speak(lines.map(([w,x])=>({text:x,voice:VO[w],language:'en',rate})));
+    return p.then(()=>ast('')).catch(e=>{const c=e&&e.code||'error';if(c==='viewer_stopped'||c==='stopped'){ast('');return}if(c==='rate_limited'){ast('Too many plays. Wait a few seconds and try again.');return}
+      if(WS){ttsBroken=true;ast('Switching to the browser voice…');return wsSay(lines,rate)}ast('Audio could not play ('+c+'). Use the transcript.')})}
+  if(WS)return wsSay(lines,rate);
+  ast('Audio is not available in this browser. Use the transcript.');return Promise.resolve()};
+const say=(text,o={})=>speakAny([['N',text]],o.rate);
+const VO={A:'airy',B:'rounded',N:'buttery'};
+const sayLines=(lines,rate)=>speakAny(lines,rate);
+function stopAll(){clearInterval(timer);onDict=null;try{AU.pause()}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{WS&&WS.cancel()}catch(e){}try{DICT&&DICT.stop().catch(()=>{})}catch(e){}}
+function fmtDay(k){const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
+function archive(){
+  const el=document.getElementById('arch'),bar=document.getElementById('daybar');
+  bar.innerHTML=dayKey!==today&&!practice?'<div class="fb info" style="margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><strong style="display:inline">Test of '+esc(fmtDay(dayKey))+'</strong> · saved test</span><button class="btn ghost" id="totoday">Back to today</button></div>':'';
+  if(dayKey===today&&!practice&&!counts(today)){const sn=streak(),bs=bestStreak();if(sn>0)bar.innerHTML='<div class="fb info" style="margin:0 0 14px"><strong>Keep your '+sn+'-day streak</strong>Finish all sections today to make it '+(sn+1)+'.<div class="ar" lang="ar">خلّص كل الأقسام اليوم لتصير السلسلة '+(sn+1)+'.</div></div>';else if(bs>0)bar.innerHTML='<div class="fb bad" style="margin:0 0 14px"><strong>Your streak restarted</strong>You missed a day. Finish today\'s test to start a new streak.<div class="ar" lang="ar">فوّتت يوم فرجعت السلسلة من الصفر. خلّص امتحان اليوم لتبلّش من جديد.</div></div>'}
+  const tb=document.getElementById('totoday');if(tb)tb.onclick=()=>openDay(today);
+  const ks=Object.keys(S.days).filter(k=>S.days[k].sec).sort().reverse();
+  el.innerHTML='<h2>My tests</h2><p class="small" style="margin-top:-4px">Every daily test is saved. Open any day to finish it or review your answers.'+(syncState?' '+esc(syncState):'')+'</p><div class="hist">'+ks.map(k=>{const d=S.days[k],tot=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].items.length:0),0),sc=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].ans.filter(a=>a.ok).length:0),0),an=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].ans.length:0),0);
+    return '<button class="hrow'+(k===dayKey&&!practice?' on':'')+'" data-k="'+esc(k)+'"><span>'+esc(fmtDay(k))+(k===today?' · today':'')+'</span><span>'+(d.done?'Done':an?an+' of '+tot+' answered':'Not started')+'</span><b>'+sc+'/'+tot+'</b></button>'}).join('')+'</div>';
+  el.querySelectorAll('.hrow').forEach(b=>b.onclick=()=>{openDay(b.dataset.k);window.scrollTo(0,0)});
+}
+function openDay(k){practice=null;dayKey=k;const d=S.days[k];if(d&&!d.sec.r){d.sec.r=makeReading(rng(k+'-r'),k);saveLocal()}view=null;revAt=null;render()}
+function render(){
+  stopAll();const set=cur();archive();
+  if(!view)view=SECS.map(x=>x[0]).find(s=>!secDone(set,s))||'end';
+  header();
+  if(view==='end')return results();
+  if(view==='k')return speaking();
+  const st=set.sec[view];
+  if(revAt!=null&&revAt<st.ans.length)return reviewCard(st,revAt);
+  revAt=null;
+  if(st.ans.length>=st.items.length)return secSummary(view);
+  question(set,st,st.ans.length);
+}
+function nextView(){const set=cur(),order=SECS.map(x=>x[0]),i=order.indexOf(view);view=order.slice(i+1).concat(order.slice(0,i)).find(s=>!secDone(set,s))||'end';render();window.scrollTo(0,0)}
+function question(set,st,i){
+  const it=st.items[i],b=ITEMS[it.id];sel=null;built=[];
+  let mode=b.type;
+  if(mode==='spell'&&!hasAudio())mode='spellmc';
+  if(mode==='dict'&&!hasAudio())mode='order';
+  let top='',body='',prompt='';
+  const opts=k=>'<div class="opts">'+it.opts.map(j=>'<button class="opt" data-k="'+j+'">'+esc(b.data[j])+'</button>').join('')+'</div>';
+  if(mode==='mc'||mode==='fix'){prompt=esc(b.q).replace(/&lt;mark&gt;/g,'<mark>').replace(/&lt;\/mark&gt;/g,'</mark>');body=opts()}
+  if(mode==='fill'){prompt=esc(b.q);body='<label class="small" for="fillin">Type the missing word(s)</label><br><input id="fillin" class="fill" autocomplete="off" autocapitalize="off" spellcheck="false">'}
+  if(mode==='order'){prompt=b.type==='dict'?'Audio is not available here. Build the sentence:':esc(b.q);body='<div class="build" id="build" aria-label="Your sentence"></div><div class="tiles">'+it.tiles.map((w,k)=>'<button class="tile" data-k="'+k+'">'+esc(w)+'</button>').join('')+'</div><div class="row"><button class="btn ghost" id="undo">Undo</button></div>'}
+  if(mode==='spell'){prompt='Listen and spell the word.';top='<div class="row tight"><button class="btn play" id="p1">Play word</button><button class="btn ghost" id="p2">Slowly</button></div><p class="small" id="ast" role="status"></p>';body='<input id="fillin" class="fill" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your spelling">'}
+  if(mode==='spellmc'){prompt='Which spelling is correct?';body=opts()+'<p class="small">Example: '+esc(b.sent.replace(new RegExp(b.word,'i'),'_____'))+'</p>'}
+  if(mode==='listen'){prompt=esc(b.q);top='<div class="row tight">'+(hasAudio()?'<button class="btn play" id="p1">Play audio</button><button class="btn ghost" id="p2">Slowly</button>':'')+'<button class="btn ghost" id="tx">'+(hasAudio()?'Show transcript':'Audio unavailable: read it')+'</button></div><p class="small" id="ast" role="status"></p><div id="script"></div>';body=opts()}
+  if(mode==='dict'){prompt='Listen and type the sentence.';top='<div class="row tight"><button class="btn play" id="p1">Play sentence</button><button class="btn ghost" id="p2">Slowly</button></div><p class="small" id="ast" role="status"></p>';body='<input id="fillin" class="fill" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your sentence">'}
+  const pas=b.pass!=null?'<details class="passage" open><summary>'+esc(PASS[b.pass][0])+'</summary><p>'+hiText(PASS[b.pass][1])+'</p></details>':'';
+  card.innerHTML=pas+'<span class="tag'+(it.rev?' rev':'')+'">'+(it.rev?'Review · ':'')+SECS.find(x=>x[0]===view)[1]+' · '+(i+1)+' of '+st.items.length+'</span><p class="q">'+prompt+'</p>'+top+body+
+   '<div class="row">'+(i>0?'<button class="btn ghost" id="prev">Previous</button>':'')+'<button class="btn" id="check" disabled>Check</button></div><div id="fb"></div>';
+  const pv=document.getElementById('prev');if(pv)pv.onclick=()=>{revAt=i-1;render();window.scrollTo(0,0)};
+  const chk=document.getElementById('check');
+  card.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{card.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');sel=+o.dataset.k;chk.disabled=false});
+  const fi=document.getElementById('fillin');
+  if(fi){fi.oninput=()=>chk.disabled=!fi.value.trim();fi.onkeydown=e=>{if(e.key==='Enter'&&fi.value.trim()&&!chk.hidden)chk.click()}}
+  const showScript=()=>{const sc=document.getElementById('script');if(sc)sc.innerHTML='<div class="script">'+b.lines.map(([w,t])=>'<p>'+(b.lines.length>1?'<b>'+(w==='A'?'Lina':'Mark')+':</b> ':'')+esc(t)+'</p>').join('')+'</div>'};
+  const tx=document.getElementById('tx');if(tx)tx.onclick=showScript;
+  const p1=document.getElementById('p1'),p2=document.getElementById('p2');
+  const play=rate=>{if(b.type==='spell')playFile('s-'+b.word.toLowerCase(),rate,()=>say(b.word+'. '+b.sent+' '+b.word+'.',{rate}));else if(b.type==='listen')playFile(b.id,rate,()=>sayLines(b.lines,rate));else playFile(b.id,rate,()=>say(b.sent,{rate}))};
+  if(p1)p1.onclick=()=>play(1);if(p2)p2.onclick=()=>play(.75);
+  if(mode==='order'){
+    const bd=document.getElementById('build'),tiles=[...card.querySelectorAll('.tile')];
+    const draw=()=>{bd.innerHTML=built.map(k=>'<span class="tile" style="cursor:default">'+esc(it.tiles[k])+'</span>').join('');tiles.forEach(t=>t.disabled=built.includes(+t.dataset.k));chk.disabled=built.length!==it.tiles.length};redraw=draw;
+    tiles.forEach(t=>t.onclick=()=>{built.push(+t.dataset.k);draw()});
+    document.getElementById('undo').onclick=()=>{built.pop();draw()};
+  }
+  let tries=0;
+  chk.onclick=()=>{
+    let ok,given,right;
+    tries++;
+    if(mode==='fill'||mode==='spell'||mode==='dict'){given=fi.value;
+      if(mode==='fill'){ok=b.data.some(a=>norm(a)===norm(given));right=b.data[0]}
+      else if(mode==='spell'){ok=given.trim().toLowerCase()===b.word.toLowerCase();right=b.word}
+      else{ok=norm(given)===norm(b.sent);right=b.sent}}
+    else if(mode==='order'){given=built.map(k=>it.tiles[k]).join(' ');right=b.type==='dict'?b.sent:b.data;ok=norm(given)===norm(right)}
+    else{given=b.data[sel];ok=sel===0;right=b.data[0]}
+    const fbEl=document.getElementById('fb');
+    let diff='';
+    if(b.type==='dict'&&!ok){const want=norm(b.sent).split(' '),got=new Set(norm(given).split(' '));diff='<div class="target" style="font-size:19px;margin:8px 0 0">'+want.map(w=>'<span class="'+(got.has(w)?'hit':'miss')+'">'+(got.has(w)?esc(w):'_'.repeat(Math.max(3,w.length)))+'</span>').join(' ')+'</div>'}
+    if(!ok&&tries===1){
+      first={given};
+      const hint=b.type==='spell'?'Listen again: the word has '+b.word.length+' letters.':b.type==='dict'?'Green words are right. Listen again and fix the missing ones.':b.type==='listen'?'Play the audio again and listen carefully.':(b.ar||b.e);
+      fbEl.innerHTML='<div class="fb bad"><strong>Not quite. Try again</strong>'+(b.type==='dict'?esc(hint)+diff:'<div class="'+(b.ar&&hint===b.ar?'ar':'')+'"'+(b.ar&&hint===b.ar?' lang="ar"':'')+'>'+esc(hint)+'</div>')+'<div class="ar" lang="ar">جوابك مش صح، عدّله وجرّب مرة ثانية.</div></div>';
+      if(fi){fi.focus();fi.select()}
+      if(mode==='order'){built=[];redraw()}
+      card.querySelectorAll('.opt').forEach(o=>{if(+o.dataset.k===sel){o.disabled=true;o.classList.remove('sel');o.classList.add('bad')}});
+      sel=null;chk.disabled=true;chk.textContent='Check again';return;
+    }
+    if(fi)fi.disabled=true;
+    if(mode==='order')card.querySelectorAll('.tile,#undo').forEach(t=>t.disabled=true);
+    card.querySelectorAll('.opt').forEach(o=>{o.disabled=true;const k=+o.dataset.k;if(k===0)o.classList.add('ok');else if(k===sel)o.classList.add('bad')});
+    const fixed=ok&&tries>1;
+    st.ans.push(fixed?{ok:false,fixed:true,given:first.given,second:given}:{ok,given:tries>1?first.given:given,second:tries>1?given:undefined});
+    if(ok&&!fixed){if(S.missed[b.id]&&--S.missed[b.id]<=0)delete S.missed[b.id]}else S.missed[b.id]=2;
+    save();header();
+    if(b.type==='listen')showScript();
+    fbEl.innerHTML='<div class="fb '+(ok?'ok':'bad')+'"><strong>'+(fixed?'Correct on your second try':ok?'Correct':'Not quite. Answer: '+esc(right))+'</strong>'+esc(b.e)+(b.ar?'<div class="ar" lang="ar">'+esc(b.ar)+'</div>':'')+(ok?'':diff)+'</div>';
+    chk.hidden=true;
+    const nx=document.createElement('button');nx.className='btn';nx.textContent=i+1<st.items.length?'Next question':'Finish section';nx.onclick=render;chk.after(nx);nx.focus();
+  };
+}
+function secSummary(s){
+  const set=cur(),st=set.sec[s],n=st.ans.filter(a=>a.ok).length,name=SECS.find(x=>x[0]===s)[1];
+  card.innerHTML='<span class="tag">'+name+' finished</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/5</span></div><div><p style="margin:0 0 6px;font-weight:600">'+(n===5?'Perfect section.':n>=3?'Good. Mistakes will come back for review.':'These will come back tomorrow so you can fix them.')+'</p><p class="small" style="margin:0">Missed answers are listed at the end of the day.</p></div></div><div class="row"><button class="btn" id="nx">Next section</button></div>';
+  document.getElementById('nx').onclick=nextView;
+  const ra=document.createElement('button');ra.className='btn ghost';ra.textContent='Review my answers';ra.onclick=()=>{revAt=0;render()};document.getElementById('nx').after(ra);
+}
+const VOC=['round trip','one-way ticket','ancestors','historical event','butterfly effect','alter','timeline','consequences','descendants','overthinking','turn back the clock','live in the moment','in the blink of an eye','curling up with a good book','switched to','a thing of the past','distracting','attention span','expands your vocabulary','imagination','borrow','cut down on','runs errands','budget','savings account','spender','splurges','see eye to eye','take out a loan','two peas in a pod','butt heads','catch up','a friend in need is a friend indeed','convenient','compare prices','reviews','in person','audit','procedures','calibration records','nonconformities','corrective action plan','gave up','energetic','runs in his family','strict planner','fell apart','frustrated','went with the flow','souvenirs','reduce poverty','afford','gap year','creativity','problem-solving','hang up his boots','retirement age','invested','pension','cost of living','golden years','slow down','take up','bucket list','be her own boss','gap in the market','capital','loss','stand out from the crowd','loyal customers','reached out to','worth the money','word of mouth','expanding','advice','advised','trusted his gut','regret','punctual','principal','interrupt','reschedule'];
+const hiText=s=>{let h=esc(s);VOC.forEach(w=>{h=h.replace(new RegExp('\\b('+w+')\\b','gi'),'<b class="vw">$1</b>')});return h};
+const lbl=b=>b.type==='spell'?'Spell the word you hear':b.type==='dict'?'Type the sentence you hear':b.q.replace(/<\/?mark>/g,'');
+const rOf=b=>b.type==='fill'?b.data[0]:b.type==='order'?b.data:b.type==='dict'?b.sent:b.type==='spell'?b.word:b.data[0];
+function reviewCard(st,k){
+  const it=st.items[k],b=ITEMS[it.id],a=st.ans[k];
+  const status=a.ok?['ok','Correct on the first try']:a.fixed?['ok','Correct on the second try']:['bad','Wrong'];
+  const audio=b.type==='spell'?'s-'+b.word.toLowerCase():(b.type==='listen'||b.type==='dict')?b.id:null;
+  const script=b.type==='listen'?'<div class="script">'+b.lines.map(([w,x])=>'<p>'+(b.lines.length>1?'<b>'+(w==='A'?'Lina':'Mark')+':</b> ':'')+esc(x)+'</p>').join('')+'</div>':'';
+  const back=st.ans.length<st.items.length?'Back to the current question':'Back to the summary';
+  card.innerHTML=(b.pass!=null?'<details class="passage"><summary>'+esc(PASS[b.pass][0])+'</summary><p>'+hiText(PASS[b.pass][1])+'</p></details>':'')+'<span class="tag">Review · '+SECS.find(x=>x[0]===view)[1]+' · '+(k+1)+' of '+st.items.length+'</span><p class="q">'+esc(lbl(b))+'</p>'+
+   (audio?'<div class="row tight"><button class="btn play" id="rp">Play audio</button><p class="small" id="ast" role="status" style="margin:0"></p></div>':'')+script+
+   '<div class="fb '+status[0]+'"><strong>'+status[1]+'</strong>'+
+   '<div>Your answer: '+esc(a.given||'(empty)')+'</div>'+(a.second!=null?'<div>Second try: '+esc(a.second)+'</div>':'')+
+   '<div>Correct answer: <b>'+esc(rOf(b))+'</b></div><p class="small" style="margin:8px 0 0">'+esc(b.e)+'</p>'+(b.ar?'<div class="ar" lang="ar">'+esc(b.ar)+'</div>':'')+'</div>'+
+   '<p class="small">Review only: your score does not change.</p>'+
+   '<div class="row">'+(k>0?'<button class="btn ghost" id="rprev">Previous</button>':'')+'<button class="btn" id="rnext">'+(k+1<st.ans.length?'Next':back)+'</button></div>';
+  const rp=document.getElementById('rp');if(rp)rp.onclick=()=>playFile(audio,1,()=>{});
+  const pr=document.getElementById('rprev');if(pr)pr.onclick=()=>{revAt=k-1;render()};
+  document.getElementById('rnext').onclick=()=>{revAt=k+1<st.ans.length?k+1:null;render()};
+}
+function speaking(){
+  const set=cur(),target=SENT[set.read],sp=SPEAK[set.talk];
+  card.innerHTML='<span class="tag">Speaking · 2 tasks</span>'+(DICT?'':'<div class="fb info" id="kbtip" style="margin:0 0 22px"><strong>How to speak on your phone</strong>Tap the box, then tap the microphone on your phone\'s keyboard and speak. Your words will appear in the box.<div class="ar" lang="ar">اضغط على المربع، وبعدين اضغط على أيقونة المايكروفون بكيبورد التلفون واحكي. كلامك رح ينكتب بالمربع.</div></div>')+
+  '<h3>1. Read this sentence out loud</h3><p class="target" id="tgt">'+target.split(' ').map(w=>'<span>'+esc(w)+'</span>').join(' ')+'</p>'+
+  '<div class="row tight">'+(hasAudio()?'<button class="btn play" id="hear">Hear it first</button>':'')+(DICT?'<button class="btn rec" id="r1">Start speaking</button>':'')+'</div>'+
+  (DICT?'':'<label class="small" for="ra">Read the sentence into this box with your keyboard microphone</label><br><input id="ra" class="fill" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false">')+'<p class="heard" id="h1"></p><div id="f1"></div>'+
+  '<div class="part"><h3>2. Answer out loud for 60 seconds</h3><p class="q" style="font-size:21px;margin-bottom:6px">'+esc(sp[0])+'</p><p class="small" style="margin:0">Try to use:</p><div class="chips">'+sp[1].map(w=>'<span>'+esc(w)+'</span>').join('')+'</div>'+
+  '<div class="row tight"><button class="btn '+(DICT?'rec':'ghost')+'" id="r2">'+(DICT?'Start: speak for 60 seconds':'Start 60 seconds')+'</button><span class="timer" id="tm">1:00</span></div>'+
+  '<label class="small" for="ans">'+(DICT?'What I heard (you can fix it before feedback)':'Your answer: tap here, then the keyboard microphone, and speak')+'</label><textarea id="ans">'+esc(set.k.text||'')+'</textarea>'+
+  '<div class="row" style="margin-top:12px">'+'<button class="btn" id="fbk">'+(SAMPLE?'Check my answer':'Quick check')+'</button>'+'<button class="btn ghost" id="fin">'+(secDone(set,'k')?'See today\'s results':'Finish speaking')+'</button></div><div id="f2"></div></div>';
+  const hear=document.getElementById('hear');if(hear)hear.onclick=()=>playFile('d'+set.read,1,()=>say(target,{rate:.9}));
+  const r1=document.getElementById('r1'),h1=document.getElementById('h1');
+  const compare=txt=>{const got=new Set(norm(txt).split(' '));let hit=0;const sp=[...document.querySelectorAll('#tgt span')];sp.forEach(s=>{const w=norm(s.textContent);const ok=got.has(w);if(ok)hit++;s.className=ok?'hit':'miss'});const pct=Math.round(hit/sp.length*100);document.getElementById('f1').innerHTML='<div class="fb '+(pct>=85?'ok':'info')+'"><strong>'+pct+'% of words recognised</strong>'+(pct>=85?'Clear pronunciation.':'Red words were not recognised. Listen again and repeat them slowly.')+'</div>';set.k.read=pct;save();header()};
+  let heard='';
+  if(r1)r1.onclick=()=>{if(onDict==='r1'){DICT.stop().catch(()=>{});return}heard='';onDict='r1';h1.textContent='Listening…';r1.textContent='Stop';DICT.start().catch(()=>{h1.textContent='Microphone not available. Read it out loud anyway.';onDict=null;r1.textContent='Start speaking'})};
+  const ra=document.getElementById('ra');if(ra)ra.oninput=()=>{if(ra.value.trim().split(' ').length>=2)compare(ra.value)};
+  const ans=document.getElementById('ans'),tm=document.getElementById('tm'),r2=document.getElementById('r2');
+  ans.oninput=()=>{set.k.text=ans.value;save()};
+  const endTalk=()=>{clearInterval(timer);r2.textContent=DICT?'Start again':'Restart';if(onDict==='r2'&&DICT)DICT.stop().catch(()=>{});set.k.talk=1;save();header()};
+  r2.onclick=()=>{
+    if(onDict==='r2'||(!DICT&&r2.dataset.on)){delete r2.dataset.on;return endTalk()}
+    let s=60;tm.textContent='1:00';clearInterval(timer);
+    timer=setInterval(()=>{s--;tm.textContent=Math.floor(s/60)+':'+pad(s%60);if(s<=0){tm.textContent='Done';endTalk()}},1000);
+    if(DICT){ans.value='';set.k.text='';onDict='r2';r2.textContent='Stop';DICT.start().catch(()=>{onDict=null;r2.textContent='Start 60 seconds';clearInterval(timer);tm.textContent='1:00';const f=document.getElementById('f2');f.innerHTML='<div class="fb info">The microphone did not start. Tap the box and use the microphone on your keyboard instead.<div class="ar" lang="ar">المايكروفون ما اشتغل. اضغط على المربع واستخدم مايكروفون الكيبورد.</div></div>';ans.focus()})}else{r2.dataset.on=1;r2.textContent='Stop';ans.focus()}
+  };
+  handlers.final=t=>{if(onDict==='r1'){heard+=' '+t;h1.textContent=heard.trim();compare(heard)}if(onDict==='r2'){ans.value=(ans.value+' '+t).trim();set.k.text=ans.value;save()}};
+  handlers.partial=t=>{if(onDict==='r1')h1.textContent=(heard+' '+t).trim()};
+  handlers.idle=()=>{if(onDict==='r1'){r1.textContent='Try again';onDict=null}else if(onDict==='r2'){onDict=null;endTalk()}};
+  const fbk=document.getElementById('fbk');
+  if(fbk)fbk.onclick=async()=>{
+    const t=ans.value.trim(),out=document.getElementById('f2');
+    if(t.split(' ').length<5){out.innerHTML='<div class="fb info">Say or type at least one or two sentences first.</div>';return}
+    if(!SAMPLE){out.innerHTML=offlineCheck(t);set.k.talk=1;save();header();return}fbk.disabled=true;out.innerHTML='<div class="fb info">Checking your answer…</div>';
+    try{
+      const r=await SAMPLE('You are a friendly English tutor for an adult Arabic speaker at B1 level. Question: "'+sp[0]+'". The learner\'s spoken answer (speech-to-text, so ignore punctuation and capital letters): """'+t+'""". Reply with JSON only, no other text: {"score": number 0-10 for accuracy and fluency, "better": "a natural corrected version of the whole answer that keeps their ideas, B1 to B2 level", "mistakes": [{"wrong": "...", "right": "...", "why": "short reason in English", "ar": "short explanation in Arabic"}], "tip": "one practical tip in English"}. At most 5 mistakes, most important first. Pay attention to: third-person -s, "I\'m + verb", extra pronouns, articles, verb + -ing / to, prepositions.',{modelTier:'quick'});
+      const j=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1));
+      const box=document.createElement('div');box.className='fb info';
+      const h=document.createElement('strong');h.textContent='Score: '+j.score+' / 10';box.append(h);
+      const p=document.createElement('p');p.style.margin='6px 0';p.textContent=j.better;box.append(document.createTextNode('A more natural version:'),p);
+      if(j.mistakes&&j.mistakes.length){const ul=document.createElement('ul');ul.className='mist';j.mistakes.forEach(m=>{const li=document.createElement('li');const a=document.createElement('div');a.textContent=m.wrong+' → ';const c=document.createElement('span');c.className='c';c.textContent=m.right;a.append(c);const w=document.createElement('div');w.className='small';w.textContent=m.why;const ar=document.createElement('div');ar.className='ar';ar.lang='ar';ar.textContent=m.ar||'';li.append(a,w,ar);ul.append(li)});box.append(ul)}
+      const tp=document.createElement('p');tp.className='small';tp.style.marginBottom='0';tp.textContent='Tip: '+j.tip;box.append(tp);
+      out.innerHTML='';out.append(box);set.k.talk=1;set.k.score=j.score;save();header();
+    }catch(e){out.innerHTML='<div class="fb info">Feedback is not available right now. Try again in a minute.</div>'}
+    fbk.disabled=false;
+  };
+  document.getElementById('fin').onclick=()=>{if(!secDone(set,'k')){set.k.talk=1;save()}nextView()};
+}
+const handlers={};
+function results(){
+  const set=cur();if(scored.every(s=>secDone(set,s))&&!set.done){set.done=1;set.pct=score(set)/total(set);if(!practice)set.doneOn=key(new Date());save()}
+  header();const n=score(set);
+  const sn=streak(),todayDone=counts(today);
+  const stk=practice?'':dayKey===today&&todayDone?'<div class="fb ok streakmsg"><strong>'+sn+(sn===1?' day':' days')+' in a row</strong>'+(sn===1?'Your streak has started. Come back tomorrow to keep it going.':'Well done! Come back tomorrow to keep your streak.')+'<div class="ar" lang="ar">'+(sn===1?'بلّشت السلسلة. ارجع بكرا لتكمّلها.':'برافو! ارجع بكرا لتحافظ على السلسلة.')+'</div></div>':dayKey!==today&&set.doneOn&&set.doneOn!==dayKey?'<p class="small">Finished on a later day, so this test does not count for the streak.</p>':'';
+  const miss=[];scored.forEach(s=>set.sec[s].items.forEach((it,i)=>{const a=set.sec[s].ans[i];if(a&&!a.ok)miss.push([ITEMS[it.id],a])}));
+  const left=scored.filter(s=>!secDone(set,s));
+  const cal=[];for(let k=27;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const r=S.days[key(d)];const p=r&&r.done?r.pct:-1;cal.push('<div title="'+key(d)+(p>=0?': '+Math.round(p*100)+'%':'')+'" class="'+(p<0?'':p>=.8?'d3':p>=.6?'d2':'d1')+'"></div>')}
+  const label=b=>b.type==='spell'?'Spell: '+b.sent:b.type==='dict'?'Dictation':b.type==='listen'?'Listening: '+b.q:b.q.replace(/<\/?mark>/g,'');
+  const rightOf=b=>b.type==='fill'?b.data[0]:b.type==='order'?b.data:b.type==='dict'?b.sent:b.data[0];
+  card.innerHTML=stk+'<span class="tag">'+(practice?'Extra practice':'Today\'s result')+'</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/'+total(set)+'</span></div><div><div class="bars">'+
+   scored.map(s=>{const a=set.sec[s].ans.filter(x=>x.ok).length;return'<div class="bar"><span>'+SECS.find(x=>x[0]===s)[1]+'</span><div class="track"><i style="width:'+(a/5*100)+'%"></i></div><span>'+a+'/5</span></div>'}).join('')+
+   '<div class="bar"><span>Speaking</span><div class="track"><i style="width:'+(set.k.score!=null?set.k.score*10:set.k.read||0)+'%"></i></div><span>'+(set.k.score!=null?set.k.score+'/10':set.k.read!=null?set.k.read+'%':'–')+'</span></div></div></div></div>'+
+   (()=>{const f=scored.reduce((n,s)=>n+set.sec[s].ans.filter(x=>x.fixed).length,0);return f?'<p class="small">The score counts first tries. You fixed '+f+' more on your second try (yellow).</p>':''})()+(left.length?'<p class="fb info">Still to do: '+left.map(s=>SECS.find(x=>x[0]===s)[1]).join(', ')+'.</p>':'')+
+   (miss.length?'<h2>Your mistakes</h2><ul class="mist">'+miss.map(([b,a])=>'<li>'+esc(label(b))+'<br><span class="small">You said: '+esc(a.given||'(empty)')+(a.fixed?' · fixed on 2nd try ✓':a.second?' · 2nd try: '+esc(a.second):'')+'</span><br><span class="c">'+esc(rightOf(b))+'</span> <span class="small">'+esc(b.e)+'</span></li>').join('')+'</ul>':'<h2>No mistakes</h2>')+
+   '<h2>Last 4 weeks</h2><div class="cal">'+cal.join('')+'</div><p class="small">Darker squares mean higher scores. Hover or tap a square to see the date.</p>'+
+   '<div class="row"><button class="btn" id="more">Extra practice set</button>'+(practice?'<button class="btn ghost" id="back">Back to today</button>':'')+'</div>';
+  document.getElementById('more').onclick=()=>{practice=makeSet(today+'-'+Date.now());view=null;render();window.scrollTo(0,0)};
+  const bk=document.getElementById('back');if(bk)bk.onclick=()=>{practice=null;dayKey=today;view='end';render()};
+}
+render();
+const use=n=>{try{return window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+const refresh=()=>{const a=document.activeElement;if(a&&a.tagName==='TEXTAREA')return;const fb=card.querySelector('#fb');if(view==='k'||((view==='s'||view==='l')&&fb&&!fb.innerHTML))render()};
+use('tts').then(t=>{if(t){const had=hasAudio();TTS=t;if(!had)refresh()}});
+use('dictation').then(d=>{if(!d)return;DICT=d;
+  d.onFinal(({text})=>handlers.final&&handlers.final(text));
+  d.onPartial(({text})=>handlers.partial&&handlers.partial(text));
+  d.onState(({state})=>{if(state==='idle'&&handlers.idle)handlers.idle()});
+  if(view==='k')refresh()});
+use('sample').then(s=>{if(s){SAMPLE=s;if(view==='k')refresh()}});
+Promise.all([use('db'),use('user')]).then(async([d,u])=>{
+  if(!d||!u)return;let id=null;try{id=await u.id()}catch(e){}if(!id)return;
+  DB=d;UID=id;syncState='Syncing…';archive();
+  try{
+    const snap=await d.collection('data/users/'+id).get();const seen=new Set();let changed=false,curChanged=false;
+    for(const doc of snap.docs){const x=doc.data()||{};
+      if(x.k==='meta'){try{const m=JSON.parse(x.missed||'{}');for(const k in m)if(!(k in S.missed)){S.missed[k]=m[k];changed=true}}catch(e){}continue}
+      if(!x.k||!x.v)continue;let r;try{r=JSON.parse(x.v)}catch(e){continue}
+      seen.add(x.k);const l=S.days[x.k];
+      if(!l||l.old||answered(r)>answered(l)){S.days[x.k]=r;changed=true;if(x.k===dayKey)curChanged=true}
+      else if(answered(l)>answered(r))remoteSave(x.k);
+    }
+    for(const k in S.days)if(S.days[k].sec&&!seen.has(k))remoteSave(k);
+    remoteSave('meta');
+    syncState='Saved to your Claude account, so it is kept on every device.';
+    if(changed)saveLocal();
+    const fb=card.querySelector('#fb');const busy=(fb&&fb.innerHTML)||(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName));
+    if(curChanged&&!busy)render();else archive();
+  }catch(e){syncState='Saved in this browser only.';archive()}
+});
+}
+</script>
+<script>
+function offlineCheck(text){
+  const t=' '+text.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ')+' ';
+  const w=t.trim().split(' ').filter(Boolean);const tips=[];
+  const add=(m,good,bad)=>tips.push('<li><b>'+m+'</b><br><span class="small">✗ '+bad+' &nbsp; ✓ '+good+'</span></li>');
+  const BASE='go|want|work|like|have|live|need|make|take|play|think|know|study|travel|read|write|speak|eat|drink|help|visit|watch|love|prefer|get|come|wake|start|finish|use|buy|try';
+  if(new RegExp("\\b(i'm|i am|he's|she's|it's|they're|we're|you're|he is|she is|they are|we are|you are) (want|need|like|go|work|have|know|think|live|love|prefer|agree)\\b").test(t))add('No am / is / are before a normal verb.','I want to travel.',"I'm want to travel.");
+  const m3=t.match(new RegExp("(?:^| )(\\w+) (he|she|it|my (?:father|mother|son|daughter|wife|husband|brother|sister|manager|friend)) ("+BASE+")\\b"));
+  if(m3&&!/^(does|did|can|could|should|must|will|would|may|might|doesn't|didn't|to|let|make|help|and)$/.test(m3[1]))add('He / she / it + verb + s in the present.','She works here.','She work here.');
+  if(/\b(can|could|should|must|will|would|may|might) to\b/.test(t))add('No "to" after can, should, must, will…','You should study.','You should to study.');
+  if(/\b(my|his|her|our|their) (\w+) (he|she|they)\b/.test(t))add('Do not repeat the subject with a pronoun.','My mother works.','My mother she works.');
+  if(new RegExp("\\b(i|you|we|they|he|she|it) (not|no) ("+BASE+"|agree|understand)\\b").test(t))add("Use don't / doesn't to make a verb negative.","I don't agree.",'I not agree.');
+  if(new RegExp("\\b(good at|bad at|interested in|thank you for|thanks for|without|instead of|before|after|about) ("+BASE+")\\b").test(t))add('After a preposition, use verb-ing.','good at reading','good at read');
+  if(/\b(if \w+(?: \w+)? will)\b/.test(t))add('No "will" right after if.','If it rains, I will stay home.','If it will rain…');
+  if(/\b(an|some|my|your|good|piece of) advise\b/.test(t))add('Advice is the noun; advise is the verb.','some good advice','some good advise');
+  if(/\b(love|like|enjoy) \w+(?: \w+)? too much\b/.test(t))add('"Too much" is negative. Use "very much" for things you love.','I love reading very much.','I love reading too much.');
+  if(/\b(i is|i has|we is|you is|they is)\b/.test(t))add('Check the verb: I am / I have, they are.','I am / I have','I is / I has');
+  const VOCAB=(typeof VOC!=='undefined'?VOC:[]).filter(v=>new RegExp('\\b'+v.toLowerCase()).test(t));
+  let h='<div class="fb info"><strong>Quick check (offline)</strong><p class="small" style="margin:6px 0">'+w.length+' words'+(w.length<40?' — try to reach 40 or more.':' — good length.')+(VOCAB.length?' Class words you used: '+VOCAB.slice(0,6).join(', ')+'.':'')+'</p>';
+  h+=tips.length?'<ul class="mist">'+tips.join('')+'</ul>':'<p style="margin:6px 0">No common mistakes found. Well done!</p>';
+  h+='<p class="small" style="margin-bottom:0">This is a simple offline check for your usual mistakes. It does not catch everything.</p></div>';
+  return h;
+}
+if('serviceWorker' in navigator&&window.isSecureContext&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script></body>
+</html>
