@@ -889,7 +889,7 @@ function speaking(){
   '<div class="part"><h3>2. Answer out loud for 60 seconds</h3><p class="q" style="font-size:21px;margin-bottom:6px">'+esc(sp[0])+'</p><p class="small" style="margin:0">Try to use:</p><div class="chips">'+sp[1].map(w=>'<span>'+esc(w)+'</span>').join('')+'</div>'+
   '<div class="row tight"><button class="btn '+(DICT?'rec':'ghost')+'" id="r2">'+(DICT?'Start: speak for 60 seconds':'Start 60 seconds')+'</button><span class="timer" id="tm">1:00</span></div>'+
   '<label class="small" for="ans">'+(DICT?'What I heard (you can fix it before feedback)':'Your answer: tap here, then the keyboard microphone, and speak')+'</label><textarea id="ans">'+esc(set.k.text||'')+'</textarea>'+
-  '<div class="row" style="margin-top:12px">'+'<button class="btn" id="fbk">'+(SAMPLE?'Check my answer':'Quick check')+'</button>'+'<button class="btn ghost" id="fin">'+(secDone(set,'k')?'See today\'s results':'Finish speaking')+'</button></div><div id="f2"></div></div>';
+  '<div class="row" style="margin-top:12px">'+'<button class="btn" id="fbk">'+(SAMPLE?'Check my answer':'Quick check')+'</button>'+(SAMPLE?'':'<button class="btn" id="askc" style="background:#d97757;border-color:#d97757">Ask Claude</button>')+'<button class="btn ghost" id="fin">'+(secDone(set,'k')?'See today\'s results':'Finish speaking')+'</button></div><div id="f2"></div></div>';
   const hear=document.getElementById('hear');if(hear)hear.onclick=()=>playFile('d'+set.read,1,()=>say(target,{rate:.9}));
   const r1=document.getElementById('r1'),h1=document.getElementById('h1');
   const compare=txt=>{const got=new Set(norm(txt).split(' '));let hit=0;const sp=[...document.querySelectorAll('#tgt span')];sp.forEach(s=>{const w=norm(s.textContent);const ok=got.has(w);if(ok)hit++;s.className=ok?'hit':'miss'});const pct=Math.round(hit/sp.length*100);document.getElementById('f1').innerHTML='<div class="fb '+(pct>=85?'ok':'info')+'"><strong>'+pct+'% of words recognised</strong>'+(pct>=85?'Clear pronunciation.':'Red words were not recognised. Listen again and repeat them slowly.')+'</div>';set.k.read=pct;save();header()};
@@ -994,6 +994,7 @@ function offlineCheck(text){
   if(new RegExp("\\b(i|you|we|they|he|she|it) (not|no) ("+BASE+"|agree|understand)\\b").test(t))add("Use don't / doesn't to make a verb negative.","I don't agree.",'I not agree.');
   if(new RegExp("\\b(good at|bad at|interested in|thank you for|thanks for|without|instead of|before|after|about) ("+BASE+")\\b").test(t))add('After a preposition, use verb-ing.','good at reading','good at read');
   if(/\b(if \w+(?: \w+)? will)\b/.test(t))add('No "will" right after if.','If it rains, I will stay home.','If it will rain…');
+  const rep=t.match(/\b(\w+) \1\b/);if(rep&&!/^(that|had|very|so|bye|no)$/.test(rep[1]))add('You repeated a word: "'+rep[1]+' '+rep[1]+'".',rep[1],rep[1]+' '+rep[1]);
   if(/\b(an|some|my|your|good|piece of) advise\b/.test(t))add('Advice is the noun; advise is the verb.','some good advice','some good advise');
   if(/\b(love|like|enjoy) \w+(?: \w+)? too much\b/.test(t))add('"Too much" is negative. Use "very much" for things you love.','I love reading very much.','I love reading too much.');
   if(/\b(i is|i has|we is|you is|they is)\b/.test(t))add('Check the verb: I am / I have, they are.','I am / I have','I is / I has');
@@ -1003,6 +1004,14 @@ function offlineCheck(text){
   h+='<p class="small" style="margin-bottom:0">This is a simple offline check for your usual mistakes. It does not catch everything.</p></div>';
   return h;
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#askc');if(!b)return;
+  const a=(document.getElementById('ans')||{}).value||'',qe=document.querySelector('.part .q'),q=qe?qe.textContent:'',out=document.getElementById('f2');
+  if(a.trim().split(/\s+/).length<5){out.innerHTML='<div class="fb info">Say or type at least one or two sentences first.</div>';return}
+  const msg='I am learning English (B1 level, my first language is Arabic). This was my spoken answer (from voice typing) to the question: "'+q+'"\n\nMy answer:\n"""'+a.trim()+'"""\n\nPlease:\n1. Give my answer a score out of 10.\n2. List my grammar and vocabulary mistakes: wrong → correct, with a short reason.\n3. Write a more natural B1-level version of my answer.\n4. Give one tip.\nExplain in Arabic (Jordanian), but keep the English examples in English.';
+  const done=ok=>{out.innerHTML='<div class="fb info"><strong>'+(ok?'Copied ✓':'Copy this text')+'</strong><p class="small" style="margin:6px 0">'+(ok?'Your answer is copied. Claude is opening: if the box is empty, tap it and choose Paste, then send.':'Select the text below, copy it, then paste it into Claude.')+'</p><p class="ar small" lang="ar">'+(ok?'انسخت إجابتك. إذا فتح كلود وكان المربع فاضي، اضغط عليه واختار Paste وابعت.':'انسخ النص وحطه بكلود.')+'</p>'+(ok?'':'<textarea readonly style="width:100%;height:140px">'+msg.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</textarea>')+'</div>'};
+  const go=()=>{try{window.open('https://claude.ai/new?q='+encodeURIComponent(msg),'_blank')}catch(_){}};
+  let pr=null;try{pr=navigator.clipboard&&navigator.clipboard.writeText(msg)}catch(_){}go();if(pr)pr.then(()=>done(1),()=>done(0));else done(0);
+});
 if('serviceWorker' in navigator&&window.isSecureContext&&!window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script></body>
 </html>
