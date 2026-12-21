@@ -815,20 +815,22 @@ function archive(){
   if(dayKey===today&&!practice&&!counts(today)){const sn=streak(),bs=bestStreak();if(sn>0)bar.innerHTML='<div class="fb info" style="margin:0 0 14px"><strong>Keep your '+sn+'-day streak</strong>Finish all sections today to make it '+(sn+1)+'.<div class="ar" lang="ar">خلّص كل الأقسام اليوم لتصير السلسلة '+(sn+1)+'.</div></div>';else if(bs>0)bar.innerHTML='<div class="fb bad" style="margin:0 0 14px"><strong>Your streak restarted</strong>You missed a day. Finish today\'s test to start a new streak.<div class="ar" lang="ar">فوّتت يوم فرجعت السلسلة من الصفر. خلّص امتحان اليوم لتبلّش من جديد.</div></div>'}
   const tb=document.getElementById('totoday');if(tb)tb.onclick=()=>openDay(today);
   const ks=Object.keys(S.days).filter(k=>S.days[k].sec).sort().reverse();
-  el.innerHTML='<h2>Extra practice</h2><p class="small" style="margin-top:-4px">Want more? Pick a section for 10 extra questions. They do not count in your daily test, score, streak or reviews.<span class="ar" lang="ar" style="display:block">اختار قسم وتدرّب أكثر، وما بينحسب من الامتحان ولا التقدّم.</span></p><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:26px">'+SECS.map(([k,en])=>'<button class="btn ghost prac" data-s="'+k+'">'+en+'</button>').join('')+'</div><h2>IELTS practice</h2><p class="small" style="margin-top:-4px">A full mock IELTS General Training test: listening, reading, writing and speaking, with real timing and band scores. Not counted in your daily test.<span class="ar" lang="ar" style="display:block">امتحان آيلتس تجريبي بأقسامه الأربعة، ما بينحسب من التقدّم.</span></p><div class="row" style="margin-bottom:26px"><button class="btn" id="ieopen">Open IELTS test</button></div><h2>My tests</h2><p class="small" style="margin-top:-4px">Every daily test is saved. Open any day to finish it or review your answers.'+(syncState?' '+esc(syncState):'')+'</p><div class="hist">'+ks.map(k=>{const d=S.days[k],tot=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].items.length:0),0),sc=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].ans.filter(a=>a.ok).length:0),0),an=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].ans.length:0),0);
+  el.innerHTML='<h2>Extra practice</h2><p class="small" style="margin-top:-4px">Want more? Pick a section for 10 extra questions. They do not count in your daily test, score, streak or reviews.<span class="ar" lang="ar" style="display:block">اختار قسم وتدرّب أكثر، وما بينحسب من الامتحان ولا التقدّم.</span></p><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:26px">'+SECS.map(([k,en])=>'<button class="btn ghost prac" data-s="'+k+'">'+en+'</button>').join('')+'</div><h2>IELTS and TOEFL practice</h2><p class="small" style="margin-top:-4px">Full mock tests with the real sections, task types and timing: IELTS General Training (bands 0–9) and the new TOEFL iBT (scores 1–6). Not counted in your daily test.<span class="ar" lang="ar" style="display:block">امتحانات آيلتس وتوفل تجريبية بأقسامها الأربعة، ما بتنحسب من التقدّم.</span></p><div class="row" style="margin-bottom:26px;flex-wrap:wrap;gap:8px"><button class="btn" id="ieopen">Open IELTS test</button><button class="btn" id="tfopen">Open TOEFL test</button></div><h2>My tests</h2><p class="small" style="margin-top:-4px">Every daily test is saved. Open any day to finish it or review your answers.'+(syncState?' '+esc(syncState):'')+'</p><div class="hist">'+ks.map(k=>{const d=S.days[k],tot=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].items.length:0),0),sc=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].ans.filter(a=>a.ok).length:0),0),an=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].ans.length:0),0);
     return '<button class="hrow'+(k===dayKey&&!practice?' on':'')+'" data-k="'+esc(k)+'"><span>'+esc(fmtDay(k))+(k===today?' · today':'')+'</span><span>'+(d.done?'Done':an?an+' of '+tot+' answered':'Not started')+'</span><b>'+sc+'/'+tot+'</b></button>'}).join('')+'</div>';
   el.querySelectorAll('.hrow').forEach(b=>b.onclick=()=>{openDay(b.dataset.k);window.scrollTo(0,0)});
-  const io=document.getElementById('ieopen');if(io)io.onclick=()=>{if(window.IELTS){IELTS.ctx={back:()=>openDay(today),sample:()=>SAMPLE,tabs:tabsEl};IELTS.open()}};
+  const io=document.getElementById('ieopen');if(io)io.onclick=()=>{if(window.IELTS){if(window.TOEFL)TOEFL.on=false;IELTS.ctx={back:()=>openDay(today),sample:()=>SAMPLE,tabs:tabsEl};IELTS.open()}};
+  const to=document.getElementById('tfopen');if(to)to.onclick=()=>{if(window.TOEFL){if(window.IELTS)IELTS.on=false;TOEFL.ctx={back:()=>openDay(today),sample:()=>SAMPLE,tabs:tabsEl};TOEFL.open()}};
   el.querySelectorAll('.prac').forEach(b=>b.onclick=()=>{startPractice(b.dataset.s);window.scrollTo(0,0)});
 }
-function startPractice(s){if(window.IELTS)IELTS.on=false;const seed='p'+Date.now()+'-'+Math.random(),r=rng(seed),set=makeSet(today+'-'+Date.now());
+function startPractice(s){if(window.IELTS)IELTS.on=false;if(window.TOEFL)TOEFL.on=false;const seed='p'+Date.now()+'-'+Math.random(),r=rng(seed),set=makeSet(today+'-'+Date.now());
   if(s==='r')set.sec.r=makeReading(r,'');
   else if(s!=='k'){const items=shuffle(Object.values(ITEMS).filter(i=>i.sec===s),r).slice(0,10).map(i=>{const o={id:i.id};if(i.type==='order'||i.type==='dict')o.tiles=shuffle((i.type==='order'?i.data:i.sent).split(' '),r);if(Array.isArray(i.data))o.opts=shuffle(i.data.map((_,k)=>k),r);return o});set.sec[s]={items,ans:[]}}
   else{set.read=Math.floor(r()*SENT.length);set.talk=Math.floor(r()*SPEAK.length)}
   set.only=s;practice=set;view=s;revAt=null;render()}
-function openDay(k){if(window.IELTS)IELTS.on=false;practice=null;dayKey=k;const d=S.days[k];if(d&&!d.sec.r){d.sec.r=makeReading(rng(k+'-r'),k);saveLocal()}view=null;revAt=null;render()}
+function openDay(k){if(window.IELTS)IELTS.on=false;if(window.TOEFL)TOEFL.on=false;practice=null;dayKey=k;const d=S.days[k];if(d&&!d.sec.r){d.sec.r=makeReading(rng(k+'-r'),k);saveLocal()}view=null;revAt=null;render()}
 function render(){
   if(window.IELTS&&IELTS.on){stopAll();archive();return IELTS.render()}
+  if(window.TOEFL&&TOEFL.on){stopAll();archive();return TOEFL.render()}
   stopAll();const set=cur();archive();
   if(!view)view=SECS.map(x=>x[0]).find(s=>!secDone(set,s))||'end';
   header();
@@ -1039,6 +1041,7 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
 }
 </script>
 <script src="ielts.js"></script>
+<script src="toefl.js"></script>
 <script>
 function offlineCheck(text){
   const t=' '+text.toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ')+' ';
