@@ -784,7 +784,7 @@ function header(){
   const wk=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=key(d);wk.push('<i class="'+(counts(k)?'on':i===0?'now':'')+'" title="'+k+'">'+d.toLocaleDateString('en-GB',{weekday:'narrow'})+'</i>')}
   document.getElementById('wk').innerHTML=wk.join('');
   document.getElementById('revn').textContent=Object.keys(S.missed).length;
-  tabsEl.innerHTML=SECS.map(([s,en,ar])=>{const fin=secDone(set,s);let sub;
+  tabsEl.innerHTML=SECS.filter(([s])=>!(practice&&practice.only)||s===practice.only).map(([s,en,ar])=>{const fin=secDone(set,s);let sub;
     if(s==='k')sub=fin?'Done':'2 tasks';else{const a=set.sec[s].ans;sub=fin?a.filter(x=>x.ok).length+' / '+set.sec[s].items.length:a.length+' of '+set.sec[s].items.length}
     const dots=s==='k'?'':'<div class="dots">'+set.sec[s].items.map((_,i)=>{const a=set.sec[s].ans[i];return'<span class="dot '+(a?(a.ok?'r':a.fixed?'f':'w'):'')+'"></span>'}).join('')+'</div>';
     return'<button class="tab'+(view===s?' on':'')+(fin?' fin':'')+'" data-s="'+s+'">'+en+'<small>'+sub+'</small>'+dots+'</button>'}).join('');
@@ -811,14 +811,20 @@ function stopAll(){clearInterval(timer);onDict=null;try{AU.pause()}catch(e){}try
 function fmtDay(k){const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
 function archive(){
   const el=document.getElementById('arch'),bar=document.getElementById('daybar');
-  bar.innerHTML=dayKey!==today&&!practice?'<div class="fb info" style="margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><strong style="display:inline">Test of '+esc(fmtDay(dayKey))+'</strong> · saved test</span><button class="btn ghost" id="totoday">Back to today</button></div>':'';
+  bar.innerHTML=practice?'<div class="fb info" style="margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><strong style="display:inline">Extra practice</strong> · not counted in your test, streak or reviews<span class="ar" lang="ar" style="display:block">تدريب إضافي، ما بينحسب من الامتحان ولا التقدّم.</span></span><button class="btn ghost" id="totoday">Back to today</button></div>':dayKey!==today?'<div class="fb info" style="margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span><strong style="display:inline">Test of '+esc(fmtDay(dayKey))+'</strong> · saved test</span><button class="btn ghost" id="totoday">Back to today</button></div>':'';
   if(dayKey===today&&!practice&&!counts(today)){const sn=streak(),bs=bestStreak();if(sn>0)bar.innerHTML='<div class="fb info" style="margin:0 0 14px"><strong>Keep your '+sn+'-day streak</strong>Finish all sections today to make it '+(sn+1)+'.<div class="ar" lang="ar">خلّص كل الأقسام اليوم لتصير السلسلة '+(sn+1)+'.</div></div>';else if(bs>0)bar.innerHTML='<div class="fb bad" style="margin:0 0 14px"><strong>Your streak restarted</strong>You missed a day. Finish today\'s test to start a new streak.<div class="ar" lang="ar">فوّتت يوم فرجعت السلسلة من الصفر. خلّص امتحان اليوم لتبلّش من جديد.</div></div>'}
   const tb=document.getElementById('totoday');if(tb)tb.onclick=()=>openDay(today);
   const ks=Object.keys(S.days).filter(k=>S.days[k].sec).sort().reverse();
-  el.innerHTML='<h2>My tests</h2><p class="small" style="margin-top:-4px">Every daily test is saved. Open any day to finish it or review your answers.'+(syncState?' '+esc(syncState):'')+'</p><div class="hist">'+ks.map(k=>{const d=S.days[k],tot=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].items.length:0),0),sc=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].ans.filter(a=>a.ok).length:0),0),an=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].ans.length:0),0);
+  el.innerHTML='<h2>Extra practice</h2><p class="small" style="margin-top:-4px">Want more? Pick a section for 10 extra questions. They do not count in your daily test, score, streak or reviews.<span class="ar" lang="ar" style="display:block">اختار قسم وتدرّب أكثر، وما بينحسب من الامتحان ولا التقدّم.</span></p><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:26px">'+SECS.map(([k,en])=>'<button class="btn ghost prac" data-s="'+k+'">'+en+'</button>').join('')+'</div><h2>My tests</h2><p class="small" style="margin-top:-4px">Every daily test is saved. Open any day to finish it or review your answers.'+(syncState?' '+esc(syncState):'')+'</p><div class="hist">'+ks.map(k=>{const d=S.days[k],tot=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].items.length:0),0),sc=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].ans.filter(a=>a.ok).length:0),0),an=scored.reduce((n,s)=>n+(d.sec[s]?d.sec[s].ans.length:0),0);
     return '<button class="hrow'+(k===dayKey&&!practice?' on':'')+'" data-k="'+esc(k)+'"><span>'+esc(fmtDay(k))+(k===today?' · today':'')+'</span><span>'+(d.done?'Done':an?an+' of '+tot+' answered':'Not started')+'</span><b>'+sc+'/'+tot+'</b></button>'}).join('')+'</div>';
   el.querySelectorAll('.hrow').forEach(b=>b.onclick=()=>{openDay(b.dataset.k);window.scrollTo(0,0)});
+  el.querySelectorAll('.prac').forEach(b=>b.onclick=()=>{startPractice(b.dataset.s);window.scrollTo(0,0)});
 }
+function startPractice(s){const seed='p'+Date.now()+'-'+Math.random(),r=rng(seed),set=makeSet(today+'-'+Date.now());
+  if(s==='r')set.sec.r=makeReading(r,'');
+  else if(s!=='k'){const items=shuffle(Object.values(ITEMS).filter(i=>i.sec===s),r).slice(0,10).map(i=>{const o={id:i.id};if(i.type==='order'||i.type==='dict')o.tiles=shuffle((i.type==='order'?i.data:i.sent).split(' '),r);if(Array.isArray(i.data))o.opts=shuffle(i.data.map((_,k)=>k),r);return o});set.sec[s]={items,ans:[]}}
+  else{set.read=Math.floor(r()*SENT.length);set.talk=Math.floor(r()*SPEAK.length)}
+  set.only=s;practice=set;view=s;revAt=null;render()}
 function openDay(k){practice=null;dayKey=k;const d=S.days[k];if(d&&!d.sec.r){d.sec.r=makeReading(rng(k+'-r'),k);saveLocal()}view=null;revAt=null;render()}
 function render(){
   stopAll();const set=cur();archive();
@@ -832,7 +838,7 @@ function render(){
   if(st.ans.length>=st.items.length)return secSummary(view);
   question(set,st,st.ans.length);
 }
-function nextView(){const set=cur(),order=SECS.map(x=>x[0]),i=order.indexOf(view);view=order.slice(i+1).concat(order.slice(0,i)).find(s=>!secDone(set,s))||'end';render();window.scrollTo(0,0)}
+function nextView(){if(practice&&practice.only){startPractice(practice.only);window.scrollTo(0,0);return}const set=cur(),order=SECS.map(x=>x[0]),i=order.indexOf(view);view=order.slice(i+1).concat(order.slice(0,i)).find(s=>!secDone(set,s))||'end';render();window.scrollTo(0,0)}
 function question(set,st,i){
   const it=st.items[i],b=ITEMS[it.id];sel=null;built=[];
   let mode=b.type;
@@ -848,7 +854,7 @@ function question(set,st,i){
   if(mode==='listen'){prompt=esc(b.q);top='<div class="row tight">'+(hasAudio()?'<button class="btn play" id="p1">Play audio</button><button class="btn ghost" id="p2">Slowly</button>':'')+'<button class="btn ghost" id="tx">'+(hasAudio()?'Show transcript':'Audio unavailable: read it')+'</button></div><p class="small" id="ast" role="status"></p><div id="script"></div>';body=opts()}
   if(mode==='dict'){prompt='Listen and type the sentence.';top='<div class="row tight"><button class="btn play" id="p1">Play sentence</button><button class="btn ghost" id="p2">Slowly</button></div><p class="small" id="ast" role="status"></p>';body='<input id="fillin" class="fill" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your sentence">'}
   const pas=b.pass!=null?'<details class="passage" open><summary>'+esc(PASS[b.pass][0])+'</summary><p>'+hiText(PASS[b.pass][1])+'</p></details>':'';
-  const rc=(seenMap(dayKey)[it.id]||0);
+  const rc=practice?0:(seenMap(dayKey)[it.id]||0);
   card.innerHTML=pas+'<span class="tag'+(it.rev||rc?' rev':'')+'">'+(it.rev||rc?'Review · ':'')+SECS.find(x=>x[0]===view)[1]+' · '+(i+1)+' of '+st.items.length+(rc?' (repeated '+rc+(rc===1?' time':' times')+')':'')+'</span><p class="q">'+prompt+'</p>'+top+body+
    '<div class="row">'+(i>0?'<button class="btn ghost" id="prev">Previous</button>':'')+'<button class="btn" id="check" disabled>Check</button></div><div id="fb"></div>';
   const pv=document.getElementById('prev');if(pv)pv.onclick=()=>{revAt=i-1;render();window.scrollTo(0,0)};
@@ -894,7 +900,7 @@ function question(set,st,i){
     card.querySelectorAll('.opt').forEach(o=>{o.disabled=true;const k=+o.dataset.k;if(k===0)o.classList.add('ok');else if(k===sel)o.classList.add('bad')});
     const fixed=ok&&tries>1;
     st.ans.push(fixed?{ok:false,fixed:true,given:first.given,second:given}:{ok,given:tries>1?first.given:given,second:tries>1?given:undefined});
-    if(ok&&!fixed){if(S.missed[b.id]&&--S.missed[b.id]<=0)delete S.missed[b.id]}else S.missed[b.id]=2;
+    if(!practice){if(ok&&!fixed){if(S.missed[b.id]&&--S.missed[b.id]<=0)delete S.missed[b.id]}else S.missed[b.id]=2}
     save();header();
     if(b.type==='listen')showScript();
     const showRight=!ok&&(b.type==='spell'||b.type==='listen'||b.type==='dict'||mode==='spellmc')?'<div class="fb ok" style="margin-bottom:10px"><strong>The correct answer:</strong><div style="font-size:'+(b.type==='spell'?'26px;letter-spacing:2px':'19px')+';font-weight:700;margin-top:4px">'+esc(right)+'</div>'+(b.type==='spell'?'<div class="small" style="margin-top:4px">You wrote: <s>'+esc(given)+'</s> · '+esc(right.split('').join(' '))+'</div>':'')+'<div class="ar" lang="ar">هاد الجواب الصح. اقرأه قبل ما تكمل.</div></div>':'';
@@ -905,7 +911,7 @@ function question(set,st,i){
 }
 function secSummary(s){
   const set=cur(),st=set.sec[s],n=st.ans.filter(a=>a.ok).length,name=SECS.find(x=>x[0]===s)[1];
-  card.innerHTML='<span class="tag">'+name+' finished</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/'+st.items.length+'</span></div><div><p style="margin:0 0 6px;font-weight:600">'+(n===st.items.length?'Perfect section.':n>=st.items.length*.6?'Good. Mistakes will come back for review.':'These will come back tomorrow so you can fix them.')+'</p><p class="small" style="margin:0">Missed answers are listed at the end of the day.</p></div></div><div class="row"><button class="btn" id="nx">Next section</button></div>';
+  card.innerHTML='<span class="tag">'+name+' finished</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/'+st.items.length+'</span></div><div><p style="margin:0 0 6px;font-weight:600">'+(practice?(n===st.items.length?'Perfect practice!':'Practice finished. This was not counted.'):(n===st.items.length?'Perfect section.':n>=st.items.length*.6?'Good. Mistakes will come back for review.':'These will come back tomorrow so you can fix them.'))+'</p><p class="small" style="margin:0">Missed answers are listed at the end of the day.</p></div></div><div class="row"><button class="btn" id="nx">'+(practice&&practice.only?'10 more questions':'Next section')+'</button>'+(practice?'<button class="btn ghost" onclick="openDay(today)">Back to today</button>':'')+'</div>';
   document.getElementById('nx').onclick=nextView;
   const ra=document.createElement('button');ra.className='btn ghost';ra.textContent='Review my answers';ra.onclick=()=>{revAt=0;render()};document.getElementById('nx').after(ra);
 }
