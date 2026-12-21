@@ -719,6 +719,7 @@ SENT.forEach((s,i)=>ITEMS['d'+i]={id:'d'+i,sec:'l',cat:'Dictation',type:'dict',s
 const LS='dailyEnglish.v2';
 let S;try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){S={}}
 S.days=S.days||{};S.missed=S.missed||{};
+function seenMap(skip){const m={};for(const k in S.days){if(k===skip)continue;const d=S.days[k];if(!d||!d.sec)continue;for(const s of['q','r','g','s','l']){const st=d.sec[s];if(!st||!st.items)continue;st.items.forEach((o,j)=>{if(j<(st.ans||[]).length)m[o.id]=(m[o.id]||0)+1})}}return m}
 try{const o=JSON.parse(localStorage.getItem('dailyEnglish.v1'));if(o&&!S.migrated){for(const[k,d]of Object.entries(o.days||{}))if(d.done&&!S.days[k])S.days[k]={done:1,pct:d.ans.filter(a=>a.ok).length/12,old:1};Object.assign(S.missed,o.missed||{});S.migrated=1}}catch(e){}
 let DB=null,UID=null,dayKey=null,syncState='';const wq={};let st0=null;
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -735,10 +736,11 @@ const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.flo
 const CON={"don't":'do not',"doesn't":'does not',"didn't":'did not',"i'm":'i am',"can't":'cannot',"won't":'will not',"isn't":'is not',"aren't":'are not',"haven't":'have not',"it's":'it is',"i'll":'i will',"we're":'we are',"you're":'you are',"i've":'i have',"couldn't":'could not'};
 const NUM={'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','12':'twelve','15':'fifteen','20':'twenty','30':'thirty'};
 const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[.?!,;:"]/g,'').replace(/\s+/g,' ').trim().split(' ').map(w=>CON[w]||NUM[w]||w).join(' ');
-function makeReading(r,seed){const dm=/^(\d{4})-(\d{2})-(\d{2})/.exec(seed||'');const FEAT={'2026-12-17':12,'2026-12-20':13,'2026-12-22':14};const pi=dm&&FEAT[dm[0]]!=null?FEAT[dm[0]]:dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%PASS.length:Math.floor(r()*PASS.length);return {pass:pi,items:PASS[pi][2].map((_,qi)=>({id:'r'+pi+'_'+qi,opts:shuffle([0,1,2,3],r)})),ans:[]}}
+function makeReading(r,seed,SEEN){const dm=/^(\d{4})-(\d{2})-(\d{2})/.exec(seed||'');const FEAT={'2026-12-17':12,'2026-12-20':13,'2026-12-22':14};const fresh=SEEN?PASS.map((_,k)=>k).filter(k=>!SEEN['r'+k+'_0']):[];const pi=dm&&FEAT[dm[0]]!=null?FEAT[dm[0]]:fresh.length?fresh[dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%fresh.length:Math.floor(r()*fresh.length)]:dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%PASS.length:Math.floor(r()*PASS.length);return {pass:pi,items:PASS[pi][2].map((_,qi)=>({id:'r'+pi+'_'+qi,opts:shuffle([0,1,2,3],r)})),ans:[]}}
 function makeSet(seed){
-  const r=rng(seed),used=new Set(),sec={};
-  const pool=f=>shuffle(Object.values(ITEMS).filter(i=>f(i)&&!used.has(i.id)),r);
+  const r=rng(seed),used=new Set(),sec={},SEEN=seenMap(seed);
+  const pool=f=>{const all=Object.values(ITEMS).filter(i=>f(i)&&!used.has(i.id)&&!S.missed[i.id]);return shuffle(all.filter(i=>!SEEN[i.id]),r).concat(shuffle(all.filter(i=>SEEN[i.id]),r).sort((a,b)=>SEEN[a.id]-SEEN[b.id]))};
+  const fresh=f=>pool(f).filter(i=>!SEEN[i.id]);
   const take=(arr,list,n)=>{n=Math.min(n,5-arr.length);for(const i of list){if(n<=0)break;used.add(i.id);arr.push({id:i.id});n--}};
   const NEWEST=new Set(['v98','v99','v100','v101','v102','v103','v104','v105','v106','v107','v108','v109','v110','v111','v112','v113','p22','p23','g67','g68','g69','g70','g71','g72','g73','g74','x21','x22','f21','f22','o21','o22','s-ethical','s-dilemma','s-honesty','s-empathy','s-responsibility','s-principles','l31','l32','l33','d32','d33','d34']);
   const RECENT=new Set(['v45','v46','v47','v48','v49','v50','v51','v52','v53','v54','v55','v56','p15','g44','g45','g46','g47','g48','g49','x13','x14','f13','f14','o13','o14','s-retirement','s-pension','s-savings','s-investment','l19','l20','l21','d20','d21','d22','v57','v58','v59','v60','v61','v62','v63','v64','v65','v66','v67','v68','v69','v70','p16','p17','g50','g51','g52','g53','g54','x15','x16','f15','f16','o15','o16','s-entrepreneur','s-distributor','s-competition','s-reputation','s-investor','s-subscription','l22','l23','l24','d23','d24','d25','v71','v72','v73','v74','v75','v76','v77','v78','v79','v80','v81','v82','p18','p19','g55','g56','g57','g58','g59','x17','x18','f17','f18','o17','o18','s-genre','s-imagination','s-convenient','s-library','s-vocabulary','s-knowledge','l25','l26','l27','d26','d27','d28','v83','v84','v85','v86','v87','v88','v89','v90','v91','v92','v93','v94','v95','v96','v97','p20','p21','g60','g61','g62','g63','g64','g65','g66','x19','x20','f19','f20','o19','o20','s-ancestor','s-descendant','s-consequence','s-century','s-historical','s-gradually','l28','l29','l30','d29','d30','d31','v98','v99','v100','v101','v102','v103','v104','v105','v106','v107','v108','v109','v110','v111','v112','v113','p22','p23','g67','g68','g69','g70','g71','g72','g73','g74','x21','x22','f21','f22','o21','o22','s-ethical','s-dilemma','s-honesty','s-empathy','s-responsibility','s-principles','l31','l32','l33','d32','d33','d34']);
@@ -747,16 +749,16 @@ function makeSet(seed){
     const out=[];
     const rev=shuffle(Object.keys(S.missed).filter(id=>ITEMS[id]&&ITEMS[id].sec===s),r).slice(0,s==='g'?1:2);
     rev.forEach(id=>{used.add(id);out.push({id,rev:1})});
-    if(s==='g'){for(const pre of['gi','eg'])if(!out.some(o=>o.id.startsWith(pre)))take(out,pool(i=>i.id.startsWith(pre)),1)}
-    if(Date.now()<new Date(2027,0,4).getTime())take(out,pool(i=>i.sec===s&&NEWEST.has(i.id)),1);
-    if(Date.now()<new Date(2027,0,11).getTime())take(out,pool(i=>i.sec===s&&RECENT.has(i.id)),s==='l'?1:Math.max(0,2-out.filter(o=>NEWEST.has(o.id)).length+1));
+    if(s==='g'){for(const pre of['gi','eg'])if(!out.some(o=>o.id.startsWith(pre)))take(out,fresh(i=>i.id.startsWith(pre)).concat(pool(i=>i.id.startsWith(pre))),1)}
+    if(Date.now()<new Date(2027,0,4).getTime())take(out,fresh(i=>i.sec===s&&NEWEST.has(i.id)),1);
+    if(Date.now()<new Date(2027,0,11).getTime())take(out,fresh(i=>i.sec===s&&RECENT.has(i.id)),s==='l'?1:Math.max(0,2-out.filter(o=>NEWEST.has(o.id)).length+1));
     let need=5-out.length;
-    for(const[f,n]of plan[s]){const k=Math.min(n,5-out.length);if(k>0)take(out,pool(f),k)}
+    for(const[f,n]of plan[s]){const k=Math.min(n,5-out.length);if(k>0)take(out,fresh(f),k)}
     if(out.length<5)take(out,pool(i=>i.sec===s),5-out.length);
     out.forEach(o=>{const it=ITEMS[o.id];if(it.type==='order'||it.type==='dict')o.tiles=shuffle((it.type==='order'?it.data:it.sent).split(' '),r);if(Array.isArray(it.data))o.opts=shuffle(it.data.map((_,k)=>k),r)});
     sec[s]={items:out,ans:[]};
   }
-  sec.r=makeReading(r,/-\d+$/.test(seed)&&seed.length>10?'':seed);
+  sec.r=makeReading(r,/-\d+$/.test(seed)&&seed.length>10?'':seed,SEEN);
   return {sec,read:Math.floor(r()*SENT.length),talk:Math.floor(r()*SPEAK.length),k:{},done:0};
 }
 let practice=null;
@@ -845,7 +847,8 @@ function question(set,st,i){
   if(mode==='listen'){prompt=esc(b.q);top='<div class="row tight">'+(hasAudio()?'<button class="btn play" id="p1">Play audio</button><button class="btn ghost" id="p2">Slowly</button>':'')+'<button class="btn ghost" id="tx">'+(hasAudio()?'Show transcript':'Audio unavailable: read it')+'</button></div><p class="small" id="ast" role="status"></p><div id="script"></div>';body=opts()}
   if(mode==='dict'){prompt='Listen and type the sentence.';top='<div class="row tight"><button class="btn play" id="p1">Play sentence</button><button class="btn ghost" id="p2">Slowly</button></div><p class="small" id="ast" role="status"></p>';body='<input id="fillin" class="fill" style="width:100%" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your sentence">'}
   const pas=b.pass!=null?'<details class="passage" open><summary>'+esc(PASS[b.pass][0])+'</summary><p>'+hiText(PASS[b.pass][1])+'</p></details>':'';
-  card.innerHTML=pas+'<span class="tag'+(it.rev?' rev':'')+'">'+(it.rev?'Review · ':'')+SECS.find(x=>x[0]===view)[1]+' · '+(i+1)+' of '+st.items.length+'</span><p class="q">'+prompt+'</p>'+top+body+
+  const rc=(seenMap(dayKey)[it.id]||0);
+  card.innerHTML=pas+'<span class="tag'+(it.rev||rc?' rev':'')+'">'+(it.rev||rc?'Review · ':'')+SECS.find(x=>x[0]===view)[1]+' · '+(i+1)+' of '+st.items.length+(rc?' (repeated '+rc+(rc===1?' time':' times')+')':'')+'</span><p class="q">'+prompt+'</p>'+top+body+
    '<div class="row">'+(i>0?'<button class="btn ghost" id="prev">Previous</button>':'')+'<button class="btn" id="check" disabled>Check</button></div><div id="fb"></div>';
   const pv=document.getElementById('prev');if(pv)pv.onclick=()=>{revAt=i-1;render();window.scrollTo(0,0)};
   const chk=document.getElementById('check');
@@ -893,9 +896,10 @@ function question(set,st,i){
     if(ok&&!fixed){if(S.missed[b.id]&&--S.missed[b.id]<=0)delete S.missed[b.id]}else S.missed[b.id]=2;
     save();header();
     if(b.type==='listen')showScript();
-    fbEl.innerHTML='<div class="fb '+(ok?'ok':'bad')+'"><strong>'+(fixed?'Correct on your second try':ok?'Correct':'Not quite. Answer: '+esc(right))+'</strong>'+esc(b.e)+(b.ar?'<div class="ar" lang="ar">'+esc(b.ar)+'</div>':'')+(ok?'':diff)+'</div>';
+    const showRight=!ok&&(b.type==='spell'||b.type==='listen'||b.type==='dict'||mode==='spellmc')?'<div class="fb ok" style="margin-bottom:10px"><strong>The correct answer:</strong><div style="font-size:'+(b.type==='spell'?'26px;letter-spacing:2px':'19px')+';font-weight:700;margin-top:4px">'+esc(right)+'</div>'+(b.type==='spell'?'<div class="small" style="margin-top:4px">You wrote: <s>'+esc(given)+'</s> · '+esc(right.split('').join(' '))+'</div>':'')+'<div class="ar" lang="ar">هاد الجواب الصح. اقرأه قبل ما تكمل.</div></div>':'';
+    fbEl.innerHTML=showRight+'<div class="fb '+(ok?'ok':'bad')+'"><strong>'+(fixed?'Correct on your second try':ok?'Correct':'Not quite. Answer: '+esc(right))+'</strong>'+esc(b.e)+(b.ar?'<div class="ar" lang="ar">'+esc(b.ar)+'</div>':'')+(ok?'':diff)+'</div>';
     chk.hidden=true;
-    const nx=document.createElement('button');nx.className='btn';nx.textContent=i+1<st.items.length?'Next question':'Finish section';nx.onclick=render;chk.after(nx);nx.focus();
+    const nx=document.createElement('button');nx.className='btn';nx.textContent=i+1<st.items.length?'Next question':'Finish section';nx.onclick=render;chk.after(nx);nx.focus({preventScroll:true});setTimeout(()=>fbEl.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
   };
 }
 function secSummary(s){
