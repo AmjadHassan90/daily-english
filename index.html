@@ -741,20 +741,20 @@ function makeSet(seed){
   const r=rng(seed),used=new Set(),sec={},SEEN=seenMap(seed);
   const pool=f=>{const all=Object.values(ITEMS).filter(i=>f(i)&&!used.has(i.id)&&!S.missed[i.id]);return shuffle(all.filter(i=>!SEEN[i.id]),r).concat(shuffle(all.filter(i=>SEEN[i.id]),r).sort((a,b)=>SEEN[a.id]-SEEN[b.id]))};
   const fresh=f=>pool(f).filter(i=>!SEEN[i.id]);
-  const take=(arr,list,n)=>{n=Math.min(n,5-arr.length);for(const i of list){if(n<=0)break;used.add(i.id);arr.push({id:i.id});n--}};
+  let cap=5;const take=(arr,list,n)=>{n=Math.min(n,cap-arr.length);for(const i of list){if(n<=0)break;used.add(i.id);arr.push({id:i.id});n--}};
   const NEWEST=new Set(['v98','v99','v100','v101','v102','v103','v104','v105','v106','v107','v108','v109','v110','v111','v112','v113','p22','p23','g67','g68','g69','g70','g71','g72','g73','g74','x21','x22','f21','f22','o21','o22','s-ethical','s-dilemma','s-honesty','s-empathy','s-responsibility','s-principles','l31','l32','l33','d32','d33','d34']);
   const RECENT=new Set(['v45','v46','v47','v48','v49','v50','v51','v52','v53','v54','v55','v56','p15','g44','g45','g46','g47','g48','g49','x13','x14','f13','f14','o13','o14','s-retirement','s-pension','s-savings','s-investment','l19','l20','l21','d20','d21','d22','v57','v58','v59','v60','v61','v62','v63','v64','v65','v66','v67','v68','v69','v70','p16','p17','g50','g51','g52','g53','g54','x15','x16','f15','f16','o15','o16','s-entrepreneur','s-distributor','s-competition','s-reputation','s-investor','s-subscription','l22','l23','l24','d23','d24','d25','v71','v72','v73','v74','v75','v76','v77','v78','v79','v80','v81','v82','p18','p19','g55','g56','g57','g58','g59','x17','x18','f17','f18','o17','o18','s-genre','s-imagination','s-convenient','s-library','s-vocabulary','s-knowledge','l25','l26','l27','d26','d27','d28','v83','v84','v85','v86','v87','v88','v89','v90','v91','v92','v93','v94','v95','v96','v97','p20','p21','g60','g61','g62','g63','g64','g65','g66','x19','x20','f19','f20','o19','o20','s-ancestor','s-descendant','s-consequence','s-century','s-historical','s-gradually','l28','l29','l30','d29','d30','d31','v98','v99','v100','v101','v102','v103','v104','v105','v106','v107','v108','v109','v110','v111','v112','v113','p22','p23','g67','g68','g69','g70','g71','g72','g73','g74','x21','x22','f21','f22','o21','o22','s-ethical','s-dilemma','s-honesty','s-empathy','s-responsibility','s-principles','l31','l32','l33','d32','d33','d34']);
-  const plan={q:[[i=>i.cat==='Idioms'||i.cat==='Vocabulary',3],[i=>i.cat==='Phrases',2]],g:[[i=>i.type==='mc'&&i.sec==='g',1],[i=>i.type==='fix',1],[i=>i.type==='fill'&&i.sec==='g',1],[i=>i.type==='order',1]],s:[[i=>i.sec==='s',5]],l:[[i=>i.type==='listen',3],[i=>i.type==='dict',2]]};
+  const plan={q:[[i=>i.cat==='Idioms'||i.cat==='Vocabulary',3],[i=>i.cat==='Phrases',2]],g:[[i=>i.type==='fill'&&i.sec==='g',1],[i=>i.type==='order',1],[i=>i.type==='mc'&&i.sec==='g',2],[i=>i.type==='fix',2],[i=>i.type==='fill'&&i.sec==='g',1]],s:[[i=>i.sec==='s',5]],l:[[i=>i.type==='listen',3],[i=>i.type==='dict',2]]};
   for(const s of['q','g','s','l']){
-    const out=[];
-    const rev=shuffle(Object.keys(S.missed).filter(id=>ITEMS[id]&&ITEMS[id].sec===s),r).slice(0,s==='g'?1:2);
+    const out=[];cap=s==='g'?10:5;
+    const rev=shuffle(Object.keys(S.missed).filter(id=>ITEMS[id]&&ITEMS[id].sec===s),r).slice(0,s==='g'?3:2);
     rev.forEach(id=>{used.add(id);out.push({id,rev:1})});
-    if(s==='g'){for(const pre of['gi','eg'])if(!out.some(o=>o.id.startsWith(pre)))take(out,fresh(i=>i.id.startsWith(pre)).concat(pool(i=>i.id.startsWith(pre))),1)}
+    if(s==='g'){for(const pre of['gi','eg'])take(out,fresh(i=>i.id.startsWith(pre)).concat(pool(i=>i.id.startsWith(pre))),2-out.filter(o=>o.id.startsWith(pre)).length)}
     if(Date.now()<new Date(2027,0,4).getTime())take(out,fresh(i=>i.sec===s&&NEWEST.has(i.id)),1);
-    if(Date.now()<new Date(2027,0,11).getTime())take(out,fresh(i=>i.sec===s&&RECENT.has(i.id)),s==='l'?1:Math.max(0,2-out.filter(o=>NEWEST.has(o.id)).length+1));
-    let need=5-out.length;
-    for(const[f,n]of plan[s]){const k=Math.min(n,5-out.length);if(k>0)take(out,fresh(f),k)}
-    if(out.length<5)take(out,pool(i=>i.sec===s),5-out.length);
+    if(Date.now()<new Date(2027,0,11).getTime())take(out,fresh(i=>i.sec===s&&RECENT.has(i.id)),s==='l'||s==='g'?1:Math.max(0,2-out.filter(o=>NEWEST.has(o.id)).length+1));
+    for(const[f,n]of plan[s]){const k=Math.min(n,cap-out.length);if(k>0)take(out,fresh(f),k)}
+    if(out.length<cap)take(out,fresh(i=>i.sec===s),cap-out.length);
+    if(out.length<cap)take(out,pool(i=>i.sec===s),cap-out.length);
     out.forEach(o=>{const it=ITEMS[o.id];if(it.type==='order'||it.type==='dict')o.tiles=shuffle((it.type==='order'?it.data:it.sent).split(' '),r);if(Array.isArray(it.data))o.opts=shuffle(it.data.map((_,k)=>k),r)});
     sec[s]={items:out,ans:[]};
   }
@@ -763,6 +763,7 @@ function makeSet(seed){
 }
 let practice=null;
 if(!S.days[today]||S.days[today].old){S.days[today]=makeSet(today);save()}
+{const g=S.days[today].sec.g;if(g&&g.items.length<10&&!S.days[today].done){const have=new Set(g.items.map(o=>o.id));const ex=makeSet(today+'-g10').sec.g.items.filter(o=>!have.has(o.id)&&!o.rev).slice(0,10-g.items.length);g.items.push(...ex);if(ex.length){S.days[today].done=0;save()}}}
 if(!S.days[today].sec.r){S.days[today].sec.r=makeReading(rng(today+'-r'),today);S.days[today].done=0;save()}
 dayKey=today;
 const cur=()=>practice||S.days[dayKey];
@@ -784,7 +785,7 @@ function header(){
   document.getElementById('wk').innerHTML=wk.join('');
   document.getElementById('revn').textContent=Object.keys(S.missed).length;
   tabsEl.innerHTML=SECS.map(([s,en,ar])=>{const fin=secDone(set,s);let sub;
-    if(s==='k')sub=fin?'Done':'2 tasks';else{const a=set.sec[s].ans;sub=fin?a.filter(x=>x.ok).length+' / 5':a.length+' of 5'}
+    if(s==='k')sub=fin?'Done':'2 tasks';else{const a=set.sec[s].ans;sub=fin?a.filter(x=>x.ok).length+' / '+set.sec[s].items.length:a.length+' of '+set.sec[s].items.length}
     const dots=s==='k'?'':'<div class="dots">'+set.sec[s].items.map((_,i)=>{const a=set.sec[s].ans[i];return'<span class="dot '+(a?(a.ok?'r':a.fixed?'f':'w'):'')+'"></span>'}).join('')+'</div>';
     return'<button class="tab'+(view===s?' on':'')+(fin?' fin':'')+'" data-s="'+s+'">'+en+'<small>'+sub+'</small>'+dots+'</button>'}).join('');
   tabsEl.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{view=t.dataset.s;revAt=null;render()});
@@ -904,7 +905,7 @@ function question(set,st,i){
 }
 function secSummary(s){
   const set=cur(),st=set.sec[s],n=st.ans.filter(a=>a.ok).length,name=SECS.find(x=>x[0]===s)[1];
-  card.innerHTML='<span class="tag">'+name+' finished</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/5</span></div><div><p style="margin:0 0 6px;font-weight:600">'+(n===5?'Perfect section.':n>=3?'Good. Mistakes will come back for review.':'These will come back tomorrow so you can fix them.')+'</p><p class="small" style="margin:0">Missed answers are listed at the end of the day.</p></div></div><div class="row"><button class="btn" id="nx">Next section</button></div>';
+  card.innerHTML='<span class="tag">'+name+' finished</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/'+st.items.length+'</span></div><div><p style="margin:0 0 6px;font-weight:600">'+(n===st.items.length?'Perfect section.':n>=st.items.length*.6?'Good. Mistakes will come back for review.':'These will come back tomorrow so you can fix them.')+'</p><p class="small" style="margin:0">Missed answers are listed at the end of the day.</p></div></div><div class="row"><button class="btn" id="nx">Next section</button></div>';
   document.getElementById('nx').onclick=nextView;
   const ra=document.createElement('button');ra.className='btn ghost';ra.textContent='Review my answers';ra.onclick=()=>{revAt=0;render()};document.getElementById('nx').after(ra);
 }
@@ -988,7 +989,7 @@ function results(){
   const label=b=>b.type==='spell'?'Spell: '+b.sent:b.type==='dict'?'Dictation':b.type==='listen'?'Listening: '+b.q:b.q.replace(/<\/?mark>/g,'');
   const rightOf=b=>b.type==='fill'?b.data[0]:b.type==='order'?b.data:b.type==='dict'?b.sent:b.data[0];
   card.innerHTML=stk+'<span class="tag">'+(practice?'Extra practice':'Today\'s result')+'</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/'+total(set)+'</span></div><div><div class="bars">'+
-   scored.map(s=>{const a=set.sec[s].ans.filter(x=>x.ok).length;return'<div class="bar"><span>'+SECS.find(x=>x[0]===s)[1]+'</span><div class="track"><i style="width:'+(a/5*100)+'%"></i></div><span>'+a+'/5</span></div>'}).join('')+
+   scored.map(s=>{const a=set.sec[s].ans.filter(x=>x.ok).length;return'<div class="bar"><span>'+SECS.find(x=>x[0]===s)[1]+'</span><div class="track"><i style="width:'+(a/set.sec[s].items.length*100)+'%"></i></div><span>'+a+'/'+set.sec[s].items.length+'</span></div>'}).join('')+
    '<div class="bar"><span>Speaking</span><div class="track"><i style="width:'+(set.k.score!=null?set.k.score*10:set.k.read||0)+'%"></i></div><span>'+(set.k.score!=null?set.k.score+'/10':set.k.read!=null?set.k.read+'%':'–')+'</span></div></div></div></div>'+
    (()=>{const f=scored.reduce((n,s)=>n+set.sec[s].ans.filter(x=>x.fixed).length,0);return f?'<p class="small">The score counts first tries. You fixed '+f+' more on your second try (yellow).</p>':''})()+(left.length?'<p class="fb info">Still to do: '+left.map(s=>SECS.find(x=>x[0]===s)[1]).join(', ')+'.</p>':'')+
    (miss.length?'<h2>Your mistakes</h2><ul class="mist">'+miss.map(([b,a])=>'<li>'+esc(label(b))+'<br><span class="small">You said: '+esc(a.given||'(empty)')+(a.fixed?' · fixed on 2nd try ✓':a.second?' · 2nd try: '+esc(a.second):'')+'</span><br><span class="c">'+esc(rightOf(b))+'</span> <span class="small">'+esc(b.e)+'</span></li>').join('')+'</ul>':'<h2>No mistakes</h2>')+
