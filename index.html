@@ -107,7 +107,7 @@ h3{font-size:19px;margin:0 0 8px}
 <header class="cover"><div class="wrap">
   <div class="top">
     <div><h1>Daily English check</h1><div id="date" style="color:#dbe1ff;margin-top:6px"></div></div>
-    <div class="meta"><div><b id="streak">0</b>day streak<div class="wk" id="wk" aria-label="Last 7 days"></div></div><div><b id="best">0</b>best streak</div><div><b id="revn">0</b>to review</div></div>
+    <div class="meta"><div><b id="streak">0</b>day streak<div class="wk" id="wk" aria-label="Last 7 days"></div></div><div><b id="best">0</b>best streak</div><div><b id="revn">0</b>to review</div><div><b id="tscore">0</b><span id="tscl">today's score</span></div></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 </div></header>
@@ -807,7 +807,7 @@ const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.flo
 const CON={"don't":'do not',"doesn't":'does not',"didn't":'did not',"i'm":'i am',"can't":'cannot',"won't":'will not',"isn't":'is not',"aren't":'are not',"haven't":'have not',"it's":'it is',"i'll":'i will',"we're":'we are',"you're":'you are',"i've":'i have',"couldn't":'could not'};
 const NUM={'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','12':'twelve','15':'fifteen','20':'twenty','30':'thirty'};
 const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[.?!,;:"]/g,'').replace(/\s+/g,' ').trim().split(' ').map(w=>CON[w]||NUM[w]||w).join(' ');
-function makeReading(r,seed,SEEN){const dm=/^(\d{4})-(\d{2})-(\d{2})/.exec(seed||'');const FEAT={'2026-12-17':12,'2026-12-20':13,'2026-12-22':14,'2026-12-24':15};const fresh=SEEN?PASS.map((_,k)=>k).filter(k=>!SEEN['r'+k+'_0']):[];const pi=dm&&FEAT[dm[0]]!=null?FEAT[dm[0]]:fresh.length?fresh[dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%fresh.length:Math.floor(r()*fresh.length)]:dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%PASS.length:Math.floor(r()*PASS.length);return {pass:pi,items:PASS[pi][2].map((_,qi)=>({id:'r'+pi+'_'+qi,opts:shuffle([0,1,2,3],r)})),ans:[]}}
+function makeReading(r,seed,SEEN){const dm=/^(\d{4})-(\d{2})-(\d{2})/.exec(seed||'');const FEAT={'2026-12-17':12,'2026-12-20':13,'2026-12-22':14,'2026-12-24':15};const fresh=SEEN?PASS.map((_,k)=>k).filter(k=>!SEEN['r'+k+'_0']):[];const pi=dm&&FEAT[dm[0]]!=null&&!(SEEN&&SEEN['r'+FEAT[dm[0]]+'_0'])?FEAT[dm[0]]:fresh.length?fresh[dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%fresh.length:Math.floor(r()*fresh.length)]:dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%PASS.length:Math.floor(r()*PASS.length);return {pass:pi,items:PASS[pi][2].map((_,qi)=>({id:'r'+pi+'_'+qi,opts:shuffle([0,1,2,3],r)})),ans:[]}}
 function makeSet(seed){
   const r=rng(seed+(window.PID||'')),used=new Set(),sec={},SEEN=seenMap(seed);
   const pool=f=>{const all=Object.values(ITEMS).filter(i=>f(i)&&!used.has(i.id)&&!S.missed[i.id]);return shuffle(all.filter(i=>!SEEN[i.id]),r).concat(shuffle(all.filter(i=>SEEN[i.id]),r).sort((a,b)=>SEEN[a.id]-SEEN[b.id]))};
@@ -855,6 +855,7 @@ function header(){
   const wk=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=key(d);wk.push('<i class="'+(counts(k)?'on':i===0?'now':'')+'" title="'+k+'">'+d.toLocaleDateString('en-GB',{weekday:'narrow'})+'</i>')}
   document.getElementById('wk').innerHTML=wk.join('');
   document.getElementById('revn').textContent=Object.keys(S.missed).length;
+  {const sc=score(set),tt=total(set),an=scored.reduce((n,k)=>n+set.sec[k].ans.length,0);document.getElementById('tscore').textContent=sc+'/'+tt;document.getElementById('tscl').textContent=(practice?'practice':dayKey===today?'today':fmtDay(dayKey))+(an<tt?' · '+an+' answered':' · final');}
   tabsEl.innerHTML=SECS.filter(([s])=>!(practice&&practice.only)||s===practice.only).map(([s,en,ar])=>{const fin=secDone(set,s);let sub;
     if(s==='k')sub=fin?'Done':'2 tasks';else{const a=set.sec[s].ans;sub=fin?a.filter(x=>x.ok).length+' / '+set.sec[s].items.length:a.length+' of '+set.sec[s].items.length}
     const dots=s==='k'?'':'<div class="dots">'+set.sec[s].items.map((_,i)=>{const a=set.sec[s].ans[i];return'<span class="dot '+(a?(a.ok?'r':a.fixed?'f':'w'):'')+'"></span>'}).join('')+'</div>';
@@ -978,7 +979,7 @@ function question(set,st,i){
     if(!practice){if(ok&&!fixed){if(S.missed[b.id]&&--S.missed[b.id]<=0)delete S.missed[b.id]}else S.missed[b.id]=2}
     save();header();
     if(b.type==='listen')showScript();
-    const showRight=!ok&&(b.type==='spell'||b.type==='listen'||b.type==='dict'||mode==='spellmc')?'<div class="fb ok" style="margin-bottom:10px"><strong>The correct answer:</strong><div style="font-size:'+(b.type==='spell'?'26px;letter-spacing:2px':'19px')+';font-weight:700;margin-top:4px">'+esc(right)+'</div>'+(b.type==='spell'?'<div class="small" style="margin-top:4px">You wrote: <s>'+esc(given)+'</s> · '+esc(right.split('').join(' '))+'</div>':'')+'<div class="ar" lang="ar">هاد الجواب الصح. اقرأه قبل ما تكمل.</div></div>':'';
+    const showRight=!ok?'<div class="fb ok" style="margin-bottom:10px"><strong>The correct answer:</strong><div style="font-size:'+(b.type==='spell'?'26px;letter-spacing:2px':'19px')+';font-weight:700;margin-top:4px">'+esc(right)+'</div>'+(b.type==='spell'?'<div class="small" style="margin-top:4px">You wrote: <s>'+esc(given)+'</s> · '+esc(right.split('').join(' '))+'</div>':'')+'<div class="ar" lang="ar">هاد الجواب الصح. اقرأه قبل ما تكمل.</div></div>':'';
     fbEl.innerHTML=showRight+'<div class="fb '+(ok?'ok':'bad')+'"><strong>'+(fixed?'Correct on your second try':ok?'Correct':'Not quite. Answer: '+esc(right))+'</strong>'+esc(b.e)+(b.ar?'<div class="ar" lang="ar">'+esc(b.ar)+'</div>':'')+(ok?'':diff)+'</div>';
     chk.hidden=true;
     const nx=document.createElement('button');nx.className='btn';nx.textContent=i+1<st.items.length?'Next question':'Finish section';nx.onclick=render;chk.after(nx);nx.focus({preventScroll:true});setTimeout(()=>fbEl.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
@@ -1069,7 +1070,7 @@ function results(){
   const cal=[];for(let k=27;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const r=S.days[key(d)];const p=r&&r.done?r.pct:-1;cal.push('<div title="'+key(d)+(p>=0?': '+Math.round(p*100)+'%':'')+'" class="'+(p<0?'':p>=.8?'d3':p>=.6?'d2':'d1')+'"></div>')}
   const label=b=>b.type==='spell'?'Spell: '+b.sent:b.type==='dict'?'Dictation':b.type==='listen'?'Listening: '+b.q:b.q.replace(/<\/?mark>/g,'');
   const rightOf=b=>b.type==='fill'?b.data[0]:b.type==='order'?b.data:b.type==='dict'?b.sent:b.data[0];
-  card.innerHTML=stk+'<span class="tag">'+(practice?'Extra practice':'Today\'s result')+'</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/'+total(set)+'</span></div><div><div class="bars">'+
+  card.innerHTML=stk+'<span class="tag">'+(practice?'Extra practice':'Today\'s result')+(left.length?' · so far':' · final score')+' · '+Math.round(n/total(set)*100)+'%</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/'+total(set)+'</span></div><div><div class="bars">'+
    scored.map(s=>{const a=set.sec[s].ans.filter(x=>x.ok).length;return'<div class="bar"><span>'+SECS.find(x=>x[0]===s)[1]+'</span><div class="track"><i style="width:'+(a/set.sec[s].items.length*100)+'%"></i></div><span>'+a+'/'+set.sec[s].items.length+'</span></div>'}).join('')+
    '<div class="bar"><span>Speaking</span><div class="track"><i style="width:'+(set.k.score!=null?set.k.score*10:set.k.read||0)+'%"></i></div><span>'+(set.k.score!=null?set.k.score+'/10':set.k.read!=null?set.k.read+'%':'–')+'</span></div></div></div></div>'+
    (()=>{const f=scored.reduce((n,s)=>n+set.sec[s].ans.filter(x=>x.fixed).length,0);return f?'<p class="small">The score counts first tries. You fixed '+f+' more on your second try (yellow).</p>':''})()+(left.length?'<p class="fb info">Still to do: '+left.map(s=>SECS.find(x=>x[0]===s)[1]).join(', ')+'.</p>':'')+
