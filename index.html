@@ -691,7 +691,7 @@ const SPEAK=[
 ["Describe a goal you want to achieve in the next two years, and the steps you will take.",["My goal is to...","step by step","motivation","accomplish"]],
 ["What is your weakness? Can it jeopardize your success?",["What makes me weak is...","jeopardize","give up on","bring me down"]],
 ];
-const SECS=[['q','Questions','أسئلة'],['r','Reading','قراءة'],['g','Grammar','قواعد'],['s','Spelling','إملاء'],['l','Listening','استماع'],['k','Speaking','محادثة']];
+const SECS=[['q','Questions','أسئلة'],['r','Reading','قراءة'],['g','Grammar','قواعد'],['s','Spelling','إملاء'],['l','Listening','استماع'],['b','Building','تكوين أسئلة وجمل'],['k','Speaking','محادثة']];
 const PASS=[
 ['A busy morning','Omar is a quality engineer at a food company. He wakes up at 5:30, prays, and gets ready in fifteen minutes. Then he drives to the bus stop and takes the company bus, which takes about forty-five minutes. He starts work at 7:30. The first thing he does is check the supplier certificates that arrived the day before. After that, he has a short meeting with the production team. Omar finishes work at 4:00, but his day is not over. He runs errands, buys what the family needs and helps his children with their homework. In the evening, he usually spends too much time on his phone. He wants to cut down on it, because he often goes to bed late and feels tired the next day.',[
 ['What time does Omar start work?',['7:30','5:30','6:15','4:00'],'"He starts work at 7:30."'],
@@ -787,10 +787,65 @@ BANK.forEach(b=>ITEMS[b[0]]={id:b[0],sec:(b[1]==='Grammar'||b[1]==='Sentences')?
 SPELL.forEach(w=>ITEMS['s-'+w[0]]={id:'s-'+w[0],sec:'s',cat:'Spelling',type:'spell',word:w[0],sent:w[1],data:[w[0],w[2],w[3],w[4]],e:'Correct spelling: '+w[0]+'.'});
 LISTEN.forEach(l=>ITEMS[l[0]]={id:l[0],sec:'l',cat:'Listening',type:'listen',lines:l[1],q:l[2],data:l[3],e:'Read the transcript to check what you heard.'});
 SENT.forEach((s,i)=>ITEMS['d'+i]={id:'d'+i,sec:'l',cat:'Dictation',type:'dict',sent:s,data:s,e:'Listen again and compare word by word.'});
+const BUILD=[
+['b1','ask','I live in <mark>Amman</mark>.',['Where do you live?'],'Place → Where + do + you + verb?','للمكان نستخدم Where، وبعدها do you.'],
+['b2','ask','I work as a <mark>quality engineer</mark>.',['What do you do?','What is your job?','What do you work as?','What do you do for a living?','What is your job title?'],'Job → What do you do? / What is your job?','عن الشغل: What do you do?'],
+['b3','ask','I started this job <mark>three years ago</mark>.',['When did you start this job?','When did you start your job?','How long ago did you start this job?'],'Past + time → When did you + base verb?','الماضي: did + فعل مجرد (start مش started).'],
+['b4','ask','She retired early <mark>because she was tired</mark>.',['Why did she retire early?','Why did she retire?'],'Reason → Why did she + base verb?','للسبب Why، و did + retire.'],
+['b5','ask','He reads <mark>two books</mark> a month.',['How many books does he read a month?','How many books does he read every month?','How many books does he read each month?','How many books does he read per month?'],'Number → How many + noun + does he + base verb?','مع he نستخدم does والفعل بدون s.'],
+['b6','ask','They opened their shop <mark>in 2020</mark>.',['When did they open their shop?','What year did they open their shop?','In which year did they open their shop?'],'Past time → When did they open...?','did + open (مش opened).'],
+['b7','ask','I go to the gym <mark>three times a week</mark>.',['How often do you go to the gym?'],'Frequency → How often do you...?','عن عدد المرات: How often.'],
+['b8','ask','<mark>My father</mark> encouraged me.',['Who encouraged you?'],'Asking about the subject: Who + verb. No "did".','لما السؤال عن الفاعل ما بنحط did: Who encouraged you?'],
+['b9','ask','I would travel <mark>to the future</mark>.',['Where would you travel?','Where would you travel to?','Where would you go?'],'Would → Where would you + verb?','would تيجي قبل you.'],
+['b10','ask','It took me <mark>two hours</mark> to finish the report.',['How long did it take you to finish the report?','How long did it take to finish the report?'],'Time taken → How long did it take you to...?','How long did it take you to...'],
+['b11','ask','She has worked here <mark>for five years</mark>.',['How long has she worked here?','How long has she been working here?'],'Present perfect → How long has she + past participle?','has تيجي قبل she.'],
+['b12','ask','I prefer <mark>e-books</mark>.',['What do you prefer?','Which do you prefer?','What kind of books do you prefer?','Which books do you prefer?'],'What/Which do you prefer?','What do you prefer?'],
+['b13','ask','<mark>Honesty</mark> is the most important value for me.',['What is the most important value for you?','What is the most important value to you?','Which value is the most important for you?'],'What + is + ...?','What is ...? (is قبل الباقي).'],
+['b14','ask','He is saving money <mark>for his retirement</mark>.',['What is he saving money for?','Why is he saving money?'],'Continuous → What is he saving for? / Why is he saving?','is تيجي قبل he.'],
+['b15','ask','The meeting starts <mark>at ten o\'clock</mark>.',['What time does the meeting start?','When does the meeting start?'],'Time → What time does it start?','does + start (بدون s).'],
+['b16','ask','<mark>Ahmad</mark> found the wallet.',['Who found the wallet?'],'Subject question: Who found...? No "did".','السؤال عن الفاعل: Who found (بدون did).'],
+['b17','ask','My goal is <mark>to start my own company</mark>.',['What is your goal?','What\'s your goal?'],'What is your goal?','What is your goal?'],
+['b18','ask','I bought <mark>a new laptop</mark> last week.',['What did you buy last week?','What did you buy?'],'Object question → What did you + base verb?','did + buy (مش bought).'],
+['b19','yn','She works in quality control.',['Does she work in quality control?'],'Present simple with she → Does she + base verb?','Does she work (بدون s).'],
+['b20','yn','They have finished the audit.',['Have they finished the audit?'],'Present perfect → move "have" to the front.','بنقدّم have.'],
+['b21','yn','He can speak three languages.',['Can he speak three languages?'],'Modal → move "can" to the front.','بنقدّم can.'],
+['b22','yn','He went to the meeting yesterday.',['Did he go to the meeting yesterday?'],'Past → Did he + base verb?','Did he go (مش went).'],
+['b23','yn','You are satisfied with your job.',['Are you satisfied with your job?'],'Be → move "are" to the front.','بنقدّم are.'],
+['b24','yn','She would report the mistake.',['Would she report the mistake?'],'Would → move it to the front.','بنقدّم would.'],
+['b25','yn','You enjoy reading novels.',['Do you enjoy reading novels?'],'Present simple → Do you + verb?','Do you enjoy...?'],
+['b26','neg','I agree with you.',['I do not agree with you.','I don\'t agree with you.'],'Present → do not + verb.','نفي المضارع: don\'t + فعل.'],
+['b27','neg','He finished the report.',['He did not finish the report.','He didn\'t finish the report.'],'Past → did not + base verb.','didn\'t + finish (مش finished).'],
+['b28','neg','She is happy with the result.',['She is not happy with the result.','She isn\'t happy with the result.','She\'s not happy with the result.'],'Be → is not.','بنحط not بعد is.'],
+['b29','neg','They have paid the invoice.',['They have not paid the invoice.','They haven\'t paid the invoice.'],'Present perfect → have not.','haven\'t + paid.'],
+['b30','neg','He works on Fridays.',['He does not work on Fridays.','He doesn\'t work on Fridays.'],'He → does not + base verb.','doesn\'t + work (بدون s).'],
+['b31','join','because: I was late. The traffic was heavy.',['I was late because the traffic was heavy.'],'Result + because + reason.','because قبل السبب.'],
+['b32','join','but: I like my job. It is stressful.',['I like my job but it is stressful.','I like my job, but it is stressful.','I like my job but it\'s stressful.'],'Idea + but + opposite idea.','but للعكس.'],
+['b33','join','so: It was raining. We stayed at home.',['It was raining so we stayed at home.','It was raining, so we stayed at home.','It was raining so we stayed home.'],'Reason + so + result.','so للنتيجة.'],
+['b34','join','who: I have a friend. He lives in Canada.',['I have a friend who lives in Canada.'],'who replaces "he" for people.','who بدل he، وما بنكرر he.'],
+['b35','join','although: He was tired. He finished the work.',['Although he was tired, he finished the work.','Although he was tired he finished the work.','He finished the work although he was tired.'],'Although + idea, + opposite result.','although = مع إنّه.'],
+['b36','join','which: I read a book. It changed my life.',['I read a book which changed my life.','I read a book that changed my life.'],'which/that replaces "it" for things.','which بدل it للأشياء.'],
+['b37','qorder','Build the question.','What do you usually do at the weekend?','Wh- word + do + you + verb?','Wh + do + you + فعل.'],
+['b38','qorder','Build the question.','How long have you been learning English?','How long + have + you + been + -ing?','How long have you been...'],
+['b39','qorder','Build the question.','Why did you choose this job?','Why + did + you + base verb?','Why did you + فعل مجرد.'],
+['b40','qorder','Build the question.','Would you go back in time if you could?','Would + you + verb ... if you could?','Would you ...?'],
+['b41','qorder','Build the question.','What makes you feel proud of yourself?','What + makes + you + feel...?','What makes you feel...?'],
+['b42','qorder','Build the question.','Have you ever started your own business?','Have + you + ever + past participle?','Have you ever + تصريف ثالث.'],
+['b43','sorder','Build the sentence.','If I had known, I would have told you.','If + had + past participle, would have + past participle.','If I had known, I would have...'],
+['b44','sorder','Build the sentence.','It took me a long time to achieve my goal.','It took me + time + to + verb.','It took me ... to ...'],
+['b45','sorder','Build the sentence.','I am not interested in starting a business.','interested in + -ing.','interested in + ing.'],
+['b46','sorder','Build the sentence.','One of my dreams is to travel around the world.','One of my + plural noun + is...','One of my dreams (جمع).'],
+['b47','sorder','Build the sentence.','I have been working here since 2019.','have been + -ing + since + year.','since + سنة البداية.'],
+['b48','sorder','Build the sentence.','She told me that she was leaving the company.','Reported speech: told me that...','told me that...']
+];
+BUILD.forEach(b=>{const typed=b[1]!=='qorder'&&b[1]!=='sorder';ITEMS[b[0]]={id:b[0],sec:'b',cat:'Building',k:b[1],type:typed?'fill':'order',
+  q:b[1]==='ask'?'Write the question for the yellow part: "'+b[2]+'"':b[1]==='yn'?'Make it a question: "'+b[2]+'"':b[1]==='neg'?'Make it negative: "'+b[2]+'"':b[1]==='join'?'Join the two sentences with <b>'+b[2].split(':')[0]+'</b>: "'+b[2].split(': ')[1]+'"':b[2],
+  data:b[3],e:b[4],ar:b[5]}});
+
 const LS=window.PKEY?window.PKEY+'.v2':'dailyEnglish.v2';
 let S;try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){S={}}
 S.days=S.days||{};S.missed=S.missed||{};
-function seenMap(skip){const m={};for(const k in S.days){if(k===skip)continue;const d=S.days[k];if(!d||!d.sec)continue;for(const s of['q','r','g','s','l']){const st=d.sec[s];if(!st||!st.items)continue;st.items.forEach((o,j)=>{if(j<(st.ans||[]).length)m[o.id]=(m[o.id]||0)+1})}}return m}
+for(const k in S.days){const d=S.days[k];if(d&&d.sec&&!d.sec.b)d.sec.b={items:[],ans:[]}}
+function seenMap(skip){const m={};for(const k in S.days){if(k===skip)continue;const d=S.days[k];if(!d||!d.sec)continue;for(const s of['q','r','g','s','l','b']){const st=d.sec[s];if(!st||!st.items)continue;st.items.forEach((o,j)=>{if(j<(st.ans||[]).length)m[o.id]=(m[o.id]||0)+1})}}return m}
 try{const o=window.PKEY?null:JSON.parse(localStorage.getItem('dailyEnglish.v1'));if(o&&!S.migrated){for(const[k,d]of Object.entries(o.days||{}))if(d.done&&!S.days[k])S.days[k]={done:1,pct:d.ans.filter(a=>a.ok).length/12,old:1};Object.assign(S.missed,o.missed||{});S.migrated=1}}catch(e){}
 let DB=null,UID=null,dayKey=null,syncState='';const wq={};let st0=null;
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -804,7 +859,7 @@ const today=key(new Date());
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rng=seed=>{let h=2166136261;for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;let s=(h>>>0)%2147483646+1;const f=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<12;i++)f();return f};
 const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const CON={"don't":'do not',"doesn't":'does not',"didn't":'did not',"i'm":'i am',"can't":'cannot',"won't":'will not',"isn't":'is not',"aren't":'are not',"haven't":'have not',"it's":'it is',"i'll":'i will',"we're":'we are',"you're":'you are',"i've":'i have',"couldn't":'could not'};
+const CON={"don't":'do not',"doesn't":'does not',"didn't":'did not',"i'm":'i am',"can't":'cannot',"won't":'will not',"isn't":'is not',"aren't":'are not',"haven't":'have not',"it's":'it is',"i'll":'i will',"we're":'we are',"you're":'you are',"i've":'i have',"couldn't":'could not',"what's":'what is',"she's":'she is',"he's":'he is',"they're":'they are',"wasn't":'was not',"weren't":'were not',"hasn't":'has not',"wouldn't":'would not',"shouldn't":'should not',"doesnt":'does not',"dont":'do not',"didnt":'did not'};
 const NUM={'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','12':'twelve','15':'fifteen','20':'twenty','30':'thirty'};
 const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[.?!,;:"]/g,'').replace(/\s+/g,' ').trim().split(' ').map(w=>CON[w]||NUM[w]||w).join(' ');
 function makeReading(r,seed,SEEN){const dm=/^(\d{4})-(\d{2})-(\d{2})/.exec(seed||'');const FEAT={'2026-12-17':12,'2026-12-20':13,'2026-12-22':14,'2026-12-24':15};const fresh=SEEN?PASS.map((_,k)=>k).filter(k=>!SEEN['r'+k+'_0']):[];const pi=dm&&FEAT[dm[0]]!=null&&!(SEEN&&SEEN['r'+FEAT[dm[0]]+'_0'])?FEAT[dm[0]]:fresh.length?fresh[dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%fresh.length:Math.floor(r()*fresh.length)]:dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%PASS.length:Math.floor(r()*PASS.length);return {pass:pi,items:PASS[pi][2].map((_,qi)=>({id:'r'+pi+'_'+qi,opts:shuffle([0,1,2,3],r)})),ans:[]}}
@@ -815,8 +870,8 @@ function makeSet(seed){
   let cap=5;const take=(arr,list,n)=>{n=Math.min(n,cap-arr.length);for(const i of list){if(n<=0)break;used.add(i.id);arr.push({id:i.id});n--}};
   const NEWEST=new Set(['v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','p24','p25','g75','g76','g77','g78','g79','g80','x23','x24','f23','f24','o23','o24','s-achieve','s-accomplish','s-motivation','s-encourage','s-jeopardize','s-satisfied','l34','l35','l36','d35','d36','d37']);
   const RECENT=new Set(['v45','v46','v47','v48','v49','v50','v51','v52','v53','v54','v55','v56','p15','g44','g45','g46','g47','g48','g49','x13','x14','f13','f14','o13','o14','s-retirement','s-pension','s-savings','s-investment','l19','l20','l21','d20','d21','d22','v57','v58','v59','v60','v61','v62','v63','v64','v65','v66','v67','v68','v69','v70','p16','p17','g50','g51','g52','g53','g54','x15','x16','f15','f16','o15','o16','s-entrepreneur','s-distributor','s-competition','s-reputation','s-investor','s-subscription','l22','l23','l24','d23','d24','d25','v71','v72','v73','v74','v75','v76','v77','v78','v79','v80','v81','v82','p18','p19','g55','g56','g57','g58','g59','x17','x18','f17','f18','o17','o18','s-genre','s-imagination','s-convenient','s-library','s-vocabulary','s-knowledge','l25','l26','l27','d26','d27','d28','v83','v84','v85','v86','v87','v88','v89','v90','v91','v92','v93','v94','v95','v96','v97','p20','p21','g60','g61','g62','g63','g64','g65','g66','x19','x20','f19','f20','o19','o20','s-ancestor','s-descendant','s-consequence','s-century','s-historical','s-gradually','l28','l29','l30','d29','d30','d31','v98','v99','v100','v101','v102','v103','v104','v105','v106','v107','v108','v109','v110','v111','v112','v113','p22','p23','g67','g68','g69','g70','g71','g72','g73','g74','x21','x22','f21','f22','o21','o22','s-ethical','s-dilemma','s-honesty','s-empathy','s-responsibility','s-principles','l31','l32','l33','d32','d33','d34','v114','v115','v116','v117','v118','v119','v120','v121','v122','v123','v124','v125','v126','v127','p24','p25','g75','g76','g77','g78','g79','g80','x23','x24','f23','f24','o23','o24','s-achieve','s-accomplish','s-motivation','s-encourage','s-jeopardize','s-satisfied','l34','l35','l36','d35','d36','d37']);
-  const plan={q:[[i=>i.cat==='Idioms'||i.cat==='Vocabulary',3],[i=>i.cat==='Phrases',2]],g:[[i=>i.type==='fill'&&i.sec==='g',1],[i=>i.type==='order',1],[i=>i.type==='mc'&&i.sec==='g',2],[i=>i.type==='fix',2],[i=>i.type==='fill'&&i.sec==='g',1]],s:[[i=>i.sec==='s',5]],l:[[i=>i.type==='listen',3],[i=>i.type==='dict',2]]};
-  for(const s of['q','g','s','l']){
+  const plan={q:[[i=>i.cat==='Idioms'||i.cat==='Vocabulary',3],[i=>i.cat==='Phrases',2]],g:[[i=>i.type==='fill'&&i.sec==='g',1],[i=>i.type==='order',1],[i=>i.type==='mc'&&i.sec==='g',2],[i=>i.type==='fix',2],[i=>i.type==='fill'&&i.sec==='g',1]],s:[[i=>i.sec==='s',5]],l:[[i=>i.type==='listen',3],[i=>i.type==='dict',2]],b:[[i=>i.sec==='b'&&i.k==='ask',2],[i=>i.sec==='b'&&(i.k==='yn'||i.k==='neg'),1],[i=>i.sec==='b'&&i.k==='join',1],[i=>i.sec==='b'&&i.type==='order',1]]};
+  for(const s of['q','g','s','l','b']){
     const out=[];cap=s==='g'?10:5;
     const rev=shuffle(Object.keys(S.missed).filter(id=>ITEMS[id]&&ITEMS[id].sec===s),r).slice(0,s==='g'?3:2);
     rev.forEach(id=>{used.add(id);out.push({id,rev:1})});
@@ -835,13 +890,14 @@ function makeSet(seed){
 let practice=null;
 if(!S.days[today]||S.days[today].old){S.days[today]=makeSet(today);save()}
 {const g=S.days[today].sec.g;if(g&&g.items.length<10&&!S.days[today].done){const have=new Set(g.items.map(o=>o.id));const ex=makeSet(today+'-g10').sec.g.items.filter(o=>!have.has(o.id)&&!o.rev).slice(0,10-g.items.length);g.items.push(...ex);if(ex.length){S.days[today].done=0;save()}}}
+{const t=S.days[today];if(t.sec&&!(t.sec.b&&t.sec.b.items.length)){t.sec.b=makeSet(today+'-b').sec.b;save()}}
 if(!S.days[today].sec.r){S.days[today].sec.r=makeReading(rng(today+'-r'),today);S.days[today].done=0;save()}
 dayKey=today;
-const cur=()=>practice||S.days[dayKey];
+const cur=()=>{const d=practice||S.days[dayKey];if(d&&d.sec&&!d.sec.b)d.sec.b={items:[],ans:[]};return d};
 let revAt=null,view=null,sel=null,built=[],first=null,redraw=()=>{},TTS=null,DICT=null,SAMPLE=null,onDict=null,timer=null;
 const card=document.getElementById('card'),tabsEl=document.getElementById('tabs');
 document.getElementById('date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const scored=['q','r','g','s','l'];
+const scored=['q','r','g','s','l','b'];
 const secDone=(set,s)=>s==='k'?!!(set.k.read||set.k.talk):set.sec[s].ans.length>=set.sec[s].items.length;
 const total=set=>scored.reduce((n,s)=>n+set.sec[s].items.length,0);
 const score=set=>scored.reduce((n,s)=>n+set.sec[s].ans.filter(a=>a.ok).length,0);
@@ -923,7 +979,8 @@ function question(set,st,i){
   let top='',body='',prompt='';
   const opts=k=>'<div class="opts">'+it.opts.map(j=>'<button class="opt" data-k="'+j+'">'+esc(b.data[j])+'</button>').join('')+'</div>';
   if(mode==='mc'||mode==='fix'){prompt=esc(b.q).replace(/&lt;mark&gt;/g,'<mark>').replace(/&lt;\/mark&gt;/g,'</mark>');body=opts()}
-  if(mode==='fill'){prompt=esc(b.q);body='<label class="small" for="fillin">Type the missing word(s)</label><br><input id="fillin" class="fill" autocomplete="off" autocapitalize="off" spellcheck="false">'}
+  if(mode==='fill'&&b.sec==='b'){prompt=b.q;body='<label class="small" for="fillin">'+(b.k==='ask'||b.k==='yn'?'Type the full question':'Type the full sentence')+'</label><br><input id="fillin" class="fill" style="width:100%" autocomplete="off" spellcheck="false">'}
+  else if(mode==='fill'){prompt=esc(b.q);body='<label class="small" for="fillin">Type the missing word(s)</label><br><input id="fillin" class="fill" autocomplete="off" autocapitalize="off" spellcheck="false">'}
   if(mode==='order'){prompt=b.type==='dict'?'Audio is not available here. Build the sentence:':esc(b.q);body='<div class="build" id="build" aria-label="Your sentence"></div><div class="tiles">'+it.tiles.map((w,k)=>'<button class="tile" data-k="'+k+'">'+esc(w)+'</button>').join('')+'</div><div class="row"><button class="btn ghost" id="undo">Undo</button></div>'}
   if(mode==='spell'){prompt='Listen and spell the word.';top='<div class="row tight"><button class="btn play" id="p1">Play word</button><button class="btn ghost" id="p2">Slowly</button></div><p class="small" id="ast" role="status"></p>';body='<input id="fillin" class="fill" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your spelling">'}
   if(mode==='spellmc'){prompt='Which spelling is correct?';body=opts()+'<p class="small">Example: '+esc(b.sent.replace(new RegExp(b.word,'i'),'_____'))+'</p>'}
@@ -993,7 +1050,7 @@ function secSummary(s){
 }
 const VOC=['achieve','achieves','accomplish','accomplished','accomplishes','earned','failure','encourage','encourages','discourage','jeopardize','social status','self-satisfaction','motivation','bring her down','bring you down','content with','give up on','success is a journey','dilemma','ethics','ethical','unethical','empathy','harsh','mercy','align with','put down','snitch on','tell on','turn a blind eye','get away with','cross the line','go against','principles','own up to','on board with','bend the rules','honesty','take responsibility','round trip','one-way ticket','ancestors','historical event','butterfly effect','alter','timeline','consequences','descendants','overthinking','turn back the clock','live in the moment','in the blink of an eye','curling up with a good book','switched to','a thing of the past','distracting','attention span','expands your vocabulary','imagination','borrow','cut down on','runs errands','budget','savings account','spender','splurges','see eye to eye','take out a loan','two peas in a pod','butt heads','catch up','a friend in need is a friend indeed','convenient','compare prices','reviews','in person','audit','procedures','calibration records','nonconformities','corrective action plan','gave up','energetic','runs in his family','strict planner','fell apart','frustrated','went with the flow','souvenirs','reduce poverty','afford','gap year','creativity','problem-solving','hang up his boots','retirement age','invested','pension','cost of living','golden years','slow down','take up','bucket list','be her own boss','gap in the market','capital','loss','stand out from the crowd','loyal customers','reached out to','worth the money','word of mouth','expanding','advice','advised','trusted his gut','regret','punctual','principal','interrupt','reschedule'];
 const hiText=s=>{let h=esc(s);VOC.forEach(w=>{h=h.replace(new RegExp('\\b('+w+')\\b','gi'),'<b class="vw">$1</b>')});return h};
-const lbl=b=>b.type==='spell'?'Spell the word you hear':b.type==='dict'?'Type the sentence you hear':b.q.replace(/<\/?mark>/g,'');
+const lbl=b=>b.type==='spell'?'Spell the word you hear':b.type==='dict'?'Type the sentence you hear':b.q.replace(/<\/?(mark|b)>/g,'');
 const rOf=b=>b.type==='fill'?b.data[0]:b.type==='order'?b.data:b.type==='dict'?b.sent:b.type==='spell'?b.word:b.data[0];
 function reviewCard(st,k){
   const it=st.items[k],b=ITEMS[it.id],a=st.ans[k];
@@ -1068,7 +1125,7 @@ function results(){
   const miss=[];scored.forEach(s=>set.sec[s].items.forEach((it,i)=>{const a=set.sec[s].ans[i];if(a&&!a.ok)miss.push([ITEMS[it.id],a])}));
   const left=scored.filter(s=>!secDone(set,s));
   const cal=[];for(let k=27;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const r=S.days[key(d)];const p=r&&r.done?r.pct:-1;cal.push('<div title="'+key(d)+(p>=0?': '+Math.round(p*100)+'%':'')+'" class="'+(p<0?'':p>=.8?'d3':p>=.6?'d2':'d1')+'"></div>')}
-  const label=b=>b.type==='spell'?'Spell: '+b.sent:b.type==='dict'?'Dictation':b.type==='listen'?'Listening: '+b.q:b.q.replace(/<\/?mark>/g,'');
+  const label=b=>b.type==='spell'?'Spell: '+b.sent:b.type==='dict'?'Dictation':b.type==='listen'?'Listening: '+b.q:b.q.replace(/<\/?(mark|b)>/g,'');
   const rightOf=b=>b.type==='fill'?b.data[0]:b.type==='order'?b.data:b.type==='dict'?b.sent:b.data[0];
   card.innerHTML=stk+'<span class="tag">'+(practice?'Extra practice':'Today\'s result')+(left.length?' · so far':' · final score')+' · '+Math.round(n/total(set)*100)+'%</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/'+total(set)+'</span></div><div><div class="bars">'+
    scored.map(s=>{const a=set.sec[s].ans.filter(x=>x.ok).length;return'<div class="bar"><span>'+SECS.find(x=>x[0]===s)[1]+'</span><div class="track"><i style="width:'+(a/set.sec[s].items.length*100)+'%"></i></div><span>'+a+'/'+set.sec[s].items.length+'</span></div>'}).join('')+
