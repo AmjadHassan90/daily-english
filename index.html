@@ -113,6 +113,36 @@ h3{font-size:19px;margin:0 0 8px}
 </div></header>
 <main><div class="wrap"><div id="daybar"></div><section class="card" id="card" aria-live="polite"></section><section id="arch"></section>
 <p class="small" style="margin-top:14px">Six sections every day, built from your classes with Richard (Sessions 1 to 18 and the grammar guide): questions, reading, grammar, spelling, listening and speaking. A new set appears each day at midnight, and questions you miss come back for review. Listening and spelling play audio; speaking listens to you and gives feedback where your browser allows it. Every test is saved under My tests at the bottom of the page.</p></div></main>
+<script>/* Offline app only: several people on one or many phones, each with their own questions and progress. */
+(function(){
+const PK='dailyEnglish.profiles';
+let P;try{P=JSON.parse(localStorage.getItem(PK))||null}catch(e){P=null}
+const legacy=!!localStorage.getItem('dailyEnglish.v2');
+const rid=()=>Math.random().toString(36).slice(2,10);
+let fresh=false;
+if(!P||!P.list||!P.list.length){const id=legacy?'':rid();P={list:[{id,name:''}],cur:id};fresh=true;localStorage.setItem(PK,JSON.stringify(P))}
+const me=P.list.find(x=>x.id===P.cur)||P.list[0];
+window.PID=me.id;window.PKEY=me.id?'dailyEnglish.p_'+me.id:'';
+const save=()=>localStorage.setItem(PK,JSON.stringify(P));
+const E=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sheet(html){let o=document.getElementById('pf-o');if(!o){o=document.createElement('div');o.id='pf-o';o.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(10,14,40,.55);display:flex;align-items:center;justify-content:center;padding:18px';document.body.appendChild(o)}
+  o.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#141a3a);border-radius:16px;max-width:420px;width:100%;padding:20px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:500 16px/1.45 Inter,sans-serif">'+html+'</div>';return o}
+const close=()=>{const o=document.getElementById('pf-o');if(o)o.remove()};
+function ask(title,sub,val,ok,cancel){const o=sheet('<h3 style="margin:0 0 6px;font:700 20px Lexend,sans-serif">'+title+'</h3><p style="margin:0 0 12px;color:var(--mute,#5a6283);font-size:14px">'+sub+'</p><input id="pf-n" value="'+E(val)+'" placeholder="Your name" style="width:100%;font:500 17px Inter,sans-serif;padding:10px 12px;border:1.5px solid var(--line,#dfe3f3);border-radius:10px;background:var(--card,#fff);color:inherit;box-sizing:border-box" autocomplete="off"><div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">'+(cancel?'<button class="btn ghost" id="pf-c">Cancel</button>':'')+'<button class="btn" id="pf-ok">Save</button></div>');
+  const n=o.querySelector('#pf-n');setTimeout(()=>n.focus(),50);
+  o.querySelector('#pf-ok').onclick=()=>{const v=n.value.trim();if(!v){n.focus();return}ok(v)};n.onkeydown=e=>{if(e.key==='Enter')o.querySelector('#pf-ok').click()};
+  if(cancel)o.querySelector('#pf-c').onclick=close}
+function manage(){const o=sheet('<h3 style="margin:0 0 4px;font:700 20px Lexend,sans-serif">Who is practising?</h3><p style="margin:0 0 12px;color:var(--mute,#5a6283);font-size:14px">Each person has their own daily questions, streak and progress.<br><span lang="ar" dir="rtl">كل شخص إله أسئلته وتقدّمه لحاله.</span></p>'+
+  P.list.map(x=>'<button class="btn'+(x.id===P.cur?'':' ghost')+'" data-id="'+E(x.id)+'" style="display:block;width:100%;margin:0 0 8px;text-align:start">'+(x.id===P.cur?'✓ ':'')+E(x.name||'Me')+'</button>').join('')+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn ghost" id="pf-add">+ Add a person</button><button class="btn ghost" id="pf-ren">Rename me</button><button class="btn ghost" id="pf-x" style="margin-inline-start:auto">Close</button></div>');
+  o.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(b.dataset.id===P.cur){close();return}P.cur=b.dataset.id;save();location.reload()});
+  o.querySelector('#pf-add').onclick=()=>ask('Add a person','They will get their own questions and progress on this phone.','',v=>{const id=rid();P.list.push({id,name:v});P.cur=id;save();location.reload()},1);
+  o.querySelector('#pf-ren').onclick=()=>ask('Your name','','',v=>{me.name=v;save();close();chip()},1);
+  o.querySelector('#pf-x').onclick=close}
+function chip(){let c=document.getElementById('pf-chip');if(!c){c=document.createElement('button');c.id='pf-chip';c.style.cssText='display:block;margin:8px 0 2px;font:600 13px Inter,sans-serif;padding:6px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:rgba(255,255,255,.18);color:#fff;cursor:pointer';c.onclick=manage;const d=document.getElementById('date');if(d&&d.parentNode)d.after(c);else{c.style.cssText+=';position:fixed;top:10px;right:12px;z-index:50';document.body.appendChild(c)}}c.textContent='👤 '+(me.name||'Me')+(P.list.length>1?' · switch':'')}
+document.addEventListener('DOMContentLoaded',()=>{chip();if(fresh||!me.name)ask('Welcome!','What is your name? If other people use this phone too, each person can add their own name later from the button at the top.<br><span lang="ar" dir="rtl">شو اسمك؟ وإذا في حدا ثاني بيستعمل التلفون، بيقدر يضيف اسمه من الزر فوق.</span>',me.name,v=>{me.name=v;save();close();chip()})});
+})();
+</script>
 <script>
 {
 // [id, category, type, prompt, data, explanation, arabic]; mc/fix options: correct FIRST (shuffled on screen)
@@ -757,11 +787,11 @@ BANK.forEach(b=>ITEMS[b[0]]={id:b[0],sec:(b[1]==='Grammar'||b[1]==='Sentences')?
 SPELL.forEach(w=>ITEMS['s-'+w[0]]={id:'s-'+w[0],sec:'s',cat:'Spelling',type:'spell',word:w[0],sent:w[1],data:[w[0],w[2],w[3],w[4]],e:'Correct spelling: '+w[0]+'.'});
 LISTEN.forEach(l=>ITEMS[l[0]]={id:l[0],sec:'l',cat:'Listening',type:'listen',lines:l[1],q:l[2],data:l[3],e:'Read the transcript to check what you heard.'});
 SENT.forEach((s,i)=>ITEMS['d'+i]={id:'d'+i,sec:'l',cat:'Dictation',type:'dict',sent:s,data:s,e:'Listen again and compare word by word.'});
-const LS='dailyEnglish.v2';
+const LS=window.PKEY?window.PKEY+'.v2':'dailyEnglish.v2';
 let S;try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){S={}}
 S.days=S.days||{};S.missed=S.missed||{};
 function seenMap(skip){const m={};for(const k in S.days){if(k===skip)continue;const d=S.days[k];if(!d||!d.sec)continue;for(const s of['q','r','g','s','l']){const st=d.sec[s];if(!st||!st.items)continue;st.items.forEach((o,j)=>{if(j<(st.ans||[]).length)m[o.id]=(m[o.id]||0)+1})}}return m}
-try{const o=JSON.parse(localStorage.getItem('dailyEnglish.v1'));if(o&&!S.migrated){for(const[k,d]of Object.entries(o.days||{}))if(d.done&&!S.days[k])S.days[k]={done:1,pct:d.ans.filter(a=>a.ok).length/12,old:1};Object.assign(S.missed,o.missed||{});S.migrated=1}}catch(e){}
+try{const o=window.PKEY?null:JSON.parse(localStorage.getItem('dailyEnglish.v1'));if(o&&!S.migrated){for(const[k,d]of Object.entries(o.days||{}))if(d.done&&!S.days[k])S.days[k]={done:1,pct:d.ans.filter(a=>a.ok).length/12,old:1};Object.assign(S.missed,o.missed||{});S.migrated=1}}catch(e){}
 let DB=null,UID=null,dayKey=null,syncState='';const wq={};let st0=null;
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const remoteSave=k=>{if(!DB||!UID)return;const val=k==='meta'?{k:'meta',missed:JSON.stringify(S.missed),t:Date.now()}:S.days[k]?{k,v:JSON.stringify(S.days[k]),t:Date.now()}:null;if(!val)return;const path='data/users/'+UID+'/'+(k==='meta'?'meta':'d'+k);wq[k]=(wq[k]||Promise.resolve()).then(()=>DB.doc(path).set(val)).catch(()=>{})};
@@ -779,7 +809,7 @@ const NUM={'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'
 const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[.?!,;:"]/g,'').replace(/\s+/g,' ').trim().split(' ').map(w=>CON[w]||NUM[w]||w).join(' ');
 function makeReading(r,seed,SEEN){const dm=/^(\d{4})-(\d{2})-(\d{2})/.exec(seed||'');const FEAT={'2026-12-17':12,'2026-12-20':13,'2026-12-22':14,'2026-12-24':15};const fresh=SEEN?PASS.map((_,k)=>k).filter(k=>!SEEN['r'+k+'_0']):[];const pi=dm&&FEAT[dm[0]]!=null?FEAT[dm[0]]:fresh.length?fresh[dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%fresh.length:Math.floor(r()*fresh.length)]:dm?Math.floor(Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5)%PASS.length:Math.floor(r()*PASS.length);return {pass:pi,items:PASS[pi][2].map((_,qi)=>({id:'r'+pi+'_'+qi,opts:shuffle([0,1,2,3],r)})),ans:[]}}
 function makeSet(seed){
-  const r=rng(seed),used=new Set(),sec={},SEEN=seenMap(seed);
+  const r=rng(seed+(window.PID||'')),used=new Set(),sec={},SEEN=seenMap(seed);
   const pool=f=>{const all=Object.values(ITEMS).filter(i=>f(i)&&!used.has(i.id)&&!S.missed[i.id]);return shuffle(all.filter(i=>!SEEN[i.id]),r).concat(shuffle(all.filter(i=>SEEN[i.id]),r).sort((a,b)=>SEEN[a.id]-SEEN[b.id]))};
   const fresh=f=>pool(f).filter(i=>!SEEN[i.id]);
   let cap=5;const take=(arr,list,n)=>{n=Math.min(n,cap-arr.length);for(const i of list){if(n<=0)break;used.add(i.id);arr.push({id:i.id});n--}};

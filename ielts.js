@@ -134,7 +134,7 @@ S:[
 ]};
 /* IELTS General Training practice: separate from the daily test. */
 (function(){
-const KEY='dailyEnglish.ielts';
+const KEY=(window.PKEY||'dailyEnglish')+'.ielts';
 let st;try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

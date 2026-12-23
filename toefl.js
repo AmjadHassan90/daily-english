@@ -81,7 +81,7 @@ S:{parts:[
 };
 /* TOEFL iBT practice (2026 format): separate from the daily test. Uses .ie-* styles from ielts.js. */
 (function(){
-const KEY='dailyEnglish.toefl';
+const KEY=(window.PKEY||'dailyEnglish')+'.toefl';
 let st;try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
