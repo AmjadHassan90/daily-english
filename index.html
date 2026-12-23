@@ -4,7 +4,7 @@
 <meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f4e9c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Daily English"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily English check</title>
-<meta name="claude:search" content="A daily English test in six sections: questions on vocabulary and idioms, a reading passage, grammar, spelling, listening and speaking. New questions every day with instant feedback and short explanations; missed questions come back for review. Listening and spelling use spoken audio, and the speaking section transcribes your voice and gives corrections. Looks like a marked exercise book with a blue cover band and yellow highlighter.">
+<meta name="claude:search" content="A daily English test in seven sections: questions on vocabulary and idioms, a reading passage, grammar, spelling, listening and speaking. New questions every day with instant feedback and short explanations; missed questions come back for review. Listening and spelling use spoken audio, and the speaking section transcribes your voice and gives corrections. Looks like a marked exercise book with a blue cover band and yellow highlighter.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +112,7 @@ h3{font-size:19px;margin:0 0 8px}
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 </div></header>
 <main><div class="wrap"><div id="daybar"></div><section class="card" id="card" aria-live="polite"></section><section id="arch"></section>
-<p class="small" style="margin-top:14px">Six sections every day, built from your classes with Richard (Sessions 1 to 18 and the grammar guide): questions, reading, grammar, spelling, listening and speaking. A new set appears each day at midnight, and questions you miss come back for review. Listening and spelling play audio; speaking listens to you and gives feedback where your browser allows it. Every test is saved under My tests at the bottom of the page.</p></div></main>
+<p class="small" style="margin-top:14px">Seven sections every day, built from your classes with Richard (Sessions 1 to 18 and the grammar guide): questions, reading, grammar, spelling, listening, building questions and sentences, and speaking. A new set appears each day at midnight, and questions you miss come back for review. Listening and spelling play audio; speaking listens to you and gives feedback where your browser allows it. Every test is saved under My tests at the bottom of the page.</p></div></main>
 <script>/* Offline app only: several people on one or many phones, each with their own questions and progress. */
 (function(){
 const PK='dailyEnglish.profiles';
@@ -416,7 +416,7 @@ const BANK=[
 ['p20','Phrases','mc','A colleague is leaving for a new job. You say:',['Good luck with your new opportunities!','Good luck in your new opportunity\'s!','Luck good for new job!','I wish you good lucky!'],'Good luck with + noun.','Good luck with = بالتوفيق.'],
 ['p21','Phrases','mc','You want to ask what someone imagines. You say:',['What do you think you will see?','What you think you will see?','What do you think will you see?','What are you think you see?'],'After "do you think", use normal word order: you will see.','بعد do you think الترتيب عادي: you will.'],
 ['g60','Grammar','mc','If you ___ a time machine tomorrow, would you travel to the past?',['found','find','had found','will find'],'Imaginary present/future: If + past, would + verb.','الشرط الافتراضي: If + ماضي، would + فعل.'],
-['g61','Grammar','mc','If AI had been invented in 2016, I ___ in a different position.',['would have been','would be','will be','had been'],'Past imaginary: If + had + past participle, would have + past participle.','شرط عن الماضي: would have + التصريف الثالث.'],
+['g61','Grammar','mc','If AI had been invented in 2016, I ___ in a different position.',['would have been','will have','will be','had been'],'Past imaginary: If + had + past participle, would have + past participle.','شرط عن الماضي: would have + التصريف الثالث.'],
 ['g62','Grammar','mc','I wish my teachers ___ us English well when I was ten.',['had taught','taught','have taught','teach'],'Wish about the past: wish + had + past participle.','تمنّي عن الماضي: wish + had + التصريف الثالث.'],
 ['g63','Grammar','mc','For the past two days, I ___ all my work duties.',['have been finishing','am finishing','finish','was finish'],'Started in the past and still going: have been + -ing.','شي مستمر لهلأ: have been + ing.'],
 ['g64','Grammar','mc','If you change one small event, it could have a huge ___ on the future.',['effect','affect','effective','affected'],'Effect = noun (the result). Affect = verb (to change).','effect اسم، affect فعل.'],
@@ -508,7 +508,7 @@ const BANK=[
 ["o22","Sentences","order","Build the sentence.","Is loyalty more important than honesty","Question with \"is\": Is + subject + adjective?"],
 ["v114","Vocabulary","mc","\"He worked for years to <mark>achieve</mark> his dream.\" Achieve means:",["reach a goal after working hard","lose something","forget a plan","start a hobby"],"Achieve = reach a goal. Noun: achievement.","achieve = يحقق."],
 ["v115","Vocabulary","mc","\"We <mark>accomplished</mark> a lot in class today.\" Accomplish means:",["finish something important or difficult","waste time","be late","argue"],"Accomplish = complete something difficult. I feel accomplished = proud of what I did.","accomplish = ينجز."],
-["v116","Vocabulary","mc","She ___ everyone's respect by helping new workers.",["earned","won","gained up","achieved to"],"Earn respect / trust / money = get it because you worked for it.","earn = يكسب."],
+["v116","Vocabulary","mc","She ___ everyone's respect by helping new workers.",["earned","reached","gained up","achieved to"],"Earn respect / trust / money = get it because you worked for it.","earn = يكسب."],
 ["v117","Vocabulary","mc","My first cake was a ___, so I tried again.",["failure","success","prize","pride"],"Failure = not reaching a goal. Opposite: success.","failure = فشل."],
 ["v118","Vocabulary","mc","My teacher always ___ me to speak English.",["encourages","discourages","brings down","jeopardizes"],"Encourage someone to do something = support them to keep trying.","encourage = يشجّع."],
 ["v119","Vocabulary","mc","Low test scores can ___ students and make them want to stop.",["discourage","encourage","motivate","achieve"],"Discourage = make someone lose hope. Opposite: encourage.","discourage = يحبط."],
@@ -844,6 +844,7 @@ BUILD.forEach(b=>{const typed=b[1]!=='qorder'&&b[1]!=='sorder';ITEMS[b[0]]={id:b
 const LS=window.PKEY?window.PKEY+'.v2':'dailyEnglish.v2';
 let S;try{S=JSON.parse(localStorage.getItem(LS))||{}}catch(e){S={}}
 S.days=S.days||{};S.missed=S.missed||{};
+for(const id in S.missed)if(/^r\d+_/.test(id))delete S.missed[id];
 for(const k in S.days){const d=S.days[k];if(d&&d.sec&&!d.sec.b)d.sec.b={items:[],ans:[]}}
 function seenMap(skip){const m={};for(const k in S.days){if(k===skip)continue;const d=S.days[k];if(!d||!d.sec)continue;for(const s of['q','r','g','s','l','b']){const st=d.sec[s];if(!st||!st.items)continue;st.items.forEach((o,j)=>{if(j<(st.ans||[]).length)m[o.id]=(m[o.id]||0)+1})}}return m}
 try{const o=window.PKEY?null:JSON.parse(localStorage.getItem('dailyEnglish.v1'));if(o&&!S.migrated){for(const[k,d]of Object.entries(o.days||{}))if(d.done&&!S.days[k])S.days[k]={done:1,pct:d.ans.filter(a=>a.ok).length/12,old:1};Object.assign(S.missed,o.missed||{});S.migrated=1}}catch(e){}
@@ -898,7 +899,7 @@ let revAt=null,view=null,sel=null,built=[],first=null,redraw=()=>{},TTS=null,DIC
 const card=document.getElementById('card'),tabsEl=document.getElementById('tabs');
 document.getElementById('date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const scored=['q','r','g','s','l','b'];
-const secDone=(set,s)=>s==='k'?!!(set.k.read||set.k.talk):set.sec[s].ans.length>=set.sec[s].items.length;
+const secDone=(set,s)=>s==='k'?((set.k.read||0)>=50||!!set.k.talk):set.sec[s].ans.length>=set.sec[s].items.length;
 const total=set=>scored.reduce((n,s)=>n+set.sec[s].items.length,0);
 const score=set=>scored.reduce((n,s)=>n+set.sec[s].ans.filter(a=>a.ok).length,0);
 const counts=k=>{const d=S.days[k];return !!(d&&d.done&&(!d.doneOn||d.doneOn===k))};
@@ -1014,7 +1015,7 @@ function question(set,st,i){
       if(mode==='fill'){ok=b.data.some(a=>norm(a)===norm(given));right=b.data[0]}
       else if(mode==='spell'){ok=given.trim().toLowerCase()===b.word.toLowerCase();right=b.word}
       else{ok=norm(given)===norm(b.sent);right=b.sent}}
-    else if(mode==='order'){given=built.map(k=>it.tiles[k]).join(' ');right=b.type==='dict'?b.sent:b.data;ok=norm(given)===norm(right)}
+    else if(mode==='order'){given=built.map(k=>it.tiles[k]).join(' ');right=b.type==='dict'?b.sent:b.data;ok=norm(given)===norm(right)||(()=>{const m=norm(right).match(/^(.*) (yesterday|today|tomorrow|last (?:week|month|year|night)|every day|this morning)$/);return!!m&&norm(given)===m[2]+' '+m[1]})()}
     else{given=b.data[sel];ok=sel===0;right=b.data[0]}
     const fbEl=document.getElementById('fb');
     let diff='';
@@ -1033,7 +1034,7 @@ function question(set,st,i){
     card.querySelectorAll('.opt').forEach(o=>{o.disabled=true;const k=+o.dataset.k;if(k===0)o.classList.add('ok');else if(k===sel)o.classList.add('bad')});
     const fixed=ok&&tries>1;
     st.ans.push(fixed?{ok:false,fixed:true,given:first.given,second:given}:{ok,given:tries>1?first.given:given,second:tries>1?given:undefined});
-    if(!practice){if(ok&&!fixed){if(S.missed[b.id]&&--S.missed[b.id]<=0)delete S.missed[b.id]}else S.missed[b.id]=2}
+    if(!practice&&b.sec!=='r'){if(ok&&!fixed){if(S.missed[b.id]&&--S.missed[b.id]<=0)delete S.missed[b.id]}else S.missed[b.id]=2}
     save();header();
     if(b.type==='listen')showScript();
     const showRight=!ok?'<div class="fb ok" style="margin-bottom:10px"><strong>The correct answer:</strong><div style="font-size:'+(b.type==='spell'?'26px;letter-spacing:2px':'19px')+';font-weight:700;margin-top:4px">'+esc(right)+'</div>'+(b.type==='spell'?'<div class="small" style="margin-top:4px">You wrote: <s>'+esc(given)+'</s> · '+esc(right.split('').join(' '))+'</div>':'')+'<div class="ar" lang="ar">هاد الجواب الصح. اقرأه قبل ما تكمل.</div></div>':'';
@@ -1044,7 +1045,8 @@ function question(set,st,i){
 }
 function secSummary(s){
   const set=cur(),st=set.sec[s],n=st.ans.filter(a=>a.ok).length,name=SECS.find(x=>x[0]===s)[1];
-  card.innerHTML='<span class="tag">'+name+' finished</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/'+st.items.length+'</span></div><div><p style="margin:0 0 6px;font-weight:600">'+(practice?(n===st.items.length?'Perfect practice!':'Practice finished. This was not counted.'):(n===st.items.length?'Perfect section.':n>=st.items.length*.6?'Good. Mistakes will come back for review.':'These will come back tomorrow so you can fix them.'))+'</p><p class="small" style="margin:0">Missed answers are listed at the end of the day.</p></div></div><div class="row"><button class="btn" id="nx">'+(practice&&practice.only?'10 more questions':'Next section')+'</button>'+(practice?'<button class="btn ghost" onclick="openDay(today)">Back to today</button>':'')+'</div>';
+  card.innerHTML='<span class="tag">'+name+' finished</span><div class="res"><div class="big">'+n+'<span style="font-size:.45em;color:var(--mute)">/'+st.items.length+'</span></div><div><p style="margin:0 0 6px;font-weight:600">'+(practice?(n===st.items.length?'Perfect practice!':'Practice finished. This was not counted.'):(n===st.items.length?'Perfect section.':n>=st.items.length*.6?'Good. Mistakes will come back for review.':'These will come back tomorrow so you can fix them.'))+'</p><p class="small" style="margin:0">Missed answers are listed at the end of the day.</p></div></div><div class="row"><button class="btn" id="nx">'+(practice&&practice.only?'10 more questions':'Next section')+'</button>'+(practice?'<button class="btn ghost" id="sback">Back to today</button>':'')+'</div>';
+  {const sb=document.getElementById('sback');if(sb)sb.onclick=()=>{openDay(today);window.scrollTo(0,0)}}
   document.getElementById('nx').onclick=nextView;
   const ra=document.createElement('button');ra.className='btn ghost';ra.textContent='Review my answers';ra.onclick=()=>{revAt=0;render()};document.getElementById('nx').after(ra);
 }
@@ -1085,9 +1087,10 @@ function speaking(){
   let heard='';
   if(r1)r1.onclick=()=>{if(onDict==='r1'){DICT.stop().catch(()=>{});return}heard='';onDict='r1';h1.textContent='Listening…';r1.textContent='Stop';DICT.start().catch(()=>{h1.textContent='Microphone not available. Read it out loud anyway.';onDict=null;r1.textContent='Start speaking'})};
   const ra=document.getElementById('ra');if(ra)ra.oninput=()=>{if(ra.value.trim().split(' ').length>=2)compare(ra.value)};
+  const spoke=()=>(set.k.text||'').trim().split(/\s+/).filter(Boolean).length>=15;
   const ans=document.getElementById('ans'),tm=document.getElementById('tm'),r2=document.getElementById('r2');
   ans.oninput=()=>{set.k.text=ans.value;save()};
-  const endTalk=()=>{clearInterval(timer);r2.textContent=DICT?'Start again':'Restart';if(onDict==='r2'&&DICT)DICT.stop().catch(()=>{});set.k.talk=1;save();header()};
+  const endTalk=()=>{clearInterval(timer);r2.textContent=DICT?'Start again':'Restart';if(onDict==='r2'&&DICT)DICT.stop().catch(()=>{});if(spoke())set.k.talk=1;save();header()};
   r2.onclick=()=>{
     if(onDict==='r2'||(!DICT&&r2.dataset.on)){delete r2.dataset.on;return endTalk()}
     let s=60;tm.textContent='1:00';clearInterval(timer);
@@ -1114,7 +1117,7 @@ function speaking(){
     }catch(e){out.innerHTML='<div class="fb info">Feedback is not available right now. Try again in a minute.</div>'}
     fbk.disabled=false;
   };
-  document.getElementById('fin').onclick=()=>{if(!secDone(set,'k')){set.k.talk=1;save()}nextView()};
+  document.getElementById('fin').onclick=()=>{if(!secDone(set,'k')){if(spoke()){set.k.talk=1;save()}else{const f=document.getElementById('f2');f.innerHTML='<div class="fb info"><strong>Speak first to finish this section</strong>Read sentence 1 out loud (at least half the words recognised), or answer question 2 with 15 words or more.<div class="ar" lang="ar">عشان ينحسب القسم: اقرأ الجملة الأولى بصوت عالي، أو جاوب السؤال الثاني بـ 15 كلمة على الأقل.</div><div class="row" style="margin-top:10px"><button class="btn ghost" id="skipk">Skip for now (not counted)</button></div></div>';document.getElementById('skipk').onclick=nextView;f.scrollIntoView({behavior:'smooth',block:'nearest'});return}}nextView()};
 }
 const handlers={};
 function results(){
@@ -1138,6 +1141,7 @@ function results(){
   const bk=document.getElementById('back');if(bk)bk.onclick=()=>{practice=null;dayKey=today;view='end';render()};
 }
 render();
+{const roll=()=>{if(document.visibilityState!=='hidden'&&key(new Date())!==today)location.reload()};document.addEventListener('visibilitychange',roll);window.addEventListener('focus',roll);window.addEventListener('pageshow',roll);setInterval(roll,60000)}
 const use=n=>{try{return window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
 const refresh=()=>{const a=document.activeElement;if(a&&a.tagName==='TEXTAREA')return;const fb=card.querySelector('#fb');if(view==='k'||((view==='s'||view==='l')&&fb&&!fb.innerHTML))render()};
 use('tts').then(t=>{if(t){const had=hasAudio();TTS=t;if(!had)refresh()}});
@@ -1178,12 +1182,15 @@ function offlineCheck(text){
   const add=(m,good,bad)=>tips.push('<li><b>'+m+'</b><br><span class="small">✗ '+bad+' &nbsp; ✓ '+good+'</span></li>');
   const BASE='go|want|work|like|have|live|need|make|take|play|think|know|study|travel|read|write|speak|eat|drink|help|visit|watch|love|prefer|get|come|wake|start|finish|use|buy|try';
   if(new RegExp("\\b(i'm|i am|he's|she's|it's|they're|we're|you're|he is|she is|they are|we are|you are) (want|need|like|go|work|have|know|think|live|love|prefer|agree)\\b").test(t))add('No am / is / are before a normal verb.','I want to travel.',"I'm want to travel.");
-  const m3=t.match(new RegExp("(?:^| )(\\w+) (he|she|it|my (?:father|mother|son|daughter|wife|husband|brother|sister|manager|friend)) ("+BASE+")\\b"));
-  if(m3&&!/^(does|did|can|could|should|must|will|would|may|might|doesn't|didn't|to|let|make|help|and)$/.test(m3[1]))add('He / she / it + verb + s in the present.','She works here.','She work here.');
+  const re3=new RegExp("(\\w+ )?\\b(he|she|it|my (?:father|mother|son|daughter|wife|husband|brother|sister|manager|friend|boss|teacher)) ("+BASE+"|do)\\b","g");let m3,f3=false;
+  while((m3=re3.exec(t))){if(!(m3[1]&&/^(does|did|can|could|should|must|will|would|may|might|doesn't|didn't|to|let|make|help|and|if|when)$/.test(m3[1].trim())))f3=true}
+  if(f3)add('He / she / it + verb + s in the present (have → has).','She has two children. She works here.','She have… / She work…');
+  const pl=t.match(/\b(childrens|peoples|mens|womens|informations|advices|furnitures|equipments|homeworks|knowledges)\b/);if(pl)add('"'+pl[1]+'" has no -s plural.',pl[1].replace(/s$/,''),pl[1]);
+  if(/\b(yesterday|last (week|month|year|night)|ago)\b/.test(t)&&/\b(i|we|they|you) (go|have|eat|buy|see|meet|come|take|make|visit|watch|do|get|find|tell|say|give)\b/.test(t)&&!/\b(will|going to|usually|every|always|often|tomorrow)\b/.test(t))add('Past time (yesterday, last week, ago) needs the past tense.','Yesterday I went to the market.','Yesterday I go to the market.');
   if(/\b(can|could|should|must|will|would|may|might) to\b/.test(t))add('No "to" after can, should, must, will…','You should study.','You should to study.');
   if(/\b(my|his|her|our|their) (\w+) (he|she|they)\b/.test(t))add('Do not repeat the subject with a pronoun.','My mother works.','My mother she works.');
   if(new RegExp("\\b(i|you|we|they|he|she|it) (not|no) ("+BASE+"|agree|understand)\\b").test(t))add("Use don't / doesn't to make a verb negative.","I don't agree.",'I not agree.');
-  if(new RegExp("\\b(good at|bad at|interested in|thank you for|thanks for|without|instead of|before|after|about) ("+BASE+")\\b").test(t))add('After a preposition, use verb-ing.','good at reading','good at read');
+  if(/\b(good at|bad at|interested in|thank you for|thanks for|without|instead of|before|after|about) (go|want|have|live|need|make|take|think|know|read|write|speak|eat|get|come|buy|wake|learn|meet|see|do)\b/.test(t))add('After a preposition, use verb-ing.','good at reading','good at read');
   if(/\b(if \w+(?: \w+)? will)\b/.test(t))add('No "will" right after if.','If it rains, I will stay home.','If it will rain…');
   const rep=t.match(/\b(\w+) \1\b/);if(rep&&!/^(that|had|very|so|bye|no)$/.test(rep[1]))add('You repeated a word: "'+rep[1]+' '+rep[1]+'".',rep[1],rep[1]+' '+rep[1]);
   if(/\b(an|some|my|your|good|piece of) advise\b/.test(t))add('Advice is the noun; advise is the verb.','some good advice','some good advise');
@@ -1191,7 +1198,7 @@ function offlineCheck(text){
   if(/\b(i is|i has|we is|you is|they is)\b/.test(t))add('Check the verb: I am / I have, they are.','I am / I have','I is / I has');
   const VOCAB=(typeof VOC!=='undefined'?VOC:[]).filter(v=>new RegExp('\\b'+v.toLowerCase()).test(t));
   let h='<div class="fb info"><strong>Quick check (offline)</strong><p class="small" style="margin:6px 0">'+w.length+' words'+(w.length<40?' — try to reach 40 or more.':' — good length.')+(VOCAB.length?' Class words you used: '+VOCAB.slice(0,6).join(', ')+'.':'')+'</p>';
-  h+=tips.length?'<ul class="mist">'+tips.join('')+'</ul>':'<p style="margin:6px 0">No common mistakes found. Well done!</p>';
+  h+=tips.length?'<ul class="mist">'+tips.join('')+'</ul>':'<p style="margin:6px 0">I did not find your usual mistakes, but this check is basic. Tap <b>Ask Claude</b> for a full check.</p>';
   h+='<p class="small" style="margin-bottom:0">This is a simple offline check for your usual mistakes. It does not catch everything.</p></div>';
   return h;
 }
