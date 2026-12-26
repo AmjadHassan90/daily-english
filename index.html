@@ -1191,7 +1191,11 @@ function question(set,st,i){
     const showRight=!ok?'<div class="fb ok" style="margin-bottom:10px"><strong>The correct answer:</strong><div style="font-size:'+(b.type==='spell'?'26px;letter-spacing:2px':'19px')+';font-weight:700;margin-top:4px">'+esc(right)+'</div>'+(b.type==='spell'?'<div class="small" style="margin-top:4px">You wrote: <s>'+esc(given)+'</s> · '+esc(right.split('').join(' '))+'</div>':'')+'<div class="ar" lang="ar">هاد الجواب الصح. اقرأه قبل ما تكمل.</div></div>':'';
     fbEl.innerHTML=showRight+'<div class="fb '+(ok?'ok':'bad')+'"><strong>'+(fixed?'Correct on your second try':ok?'Correct':'Not quite. Answer: '+esc(right))+'</strong>'+esc(b.e)+(b.ar?'<div class="ar" lang="ar">'+esc(b.ar)+'</div>':'')+(ok?'':diff)+'</div>';
     chk.hidden=true;
-    const nx=document.createElement('button');nx.className='btn';nx.textContent=i+1<st.items.length?'Next question':'Finish section';nx.onclick=render;chk.after(nx);nx.focus({preventScroll:true});setTimeout(()=>fbEl.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
+    const nx=document.createElement('button');nx.className='btn';nx.textContent=i+1<st.items.length?'Next question':'Finish section';nx.onclick=render;chk.after(nx);nx.focus({preventScroll:true});
+    if(!ok&&b.sec==='l'){nx.disabled=true;const rt=document.createElement('div');rt.className='fb info';rt.style.margin='0 0 10px';rt.innerHTML='<strong>Now type the correct answer</strong><div class="ar" lang="ar">اكتب الجواب الصح عشان تكمل.</div><input id="retype" class="fill" style="width:100%;margin-top:8px" autocomplete="off" spellcheck="false" aria-label="Type the correct answer"><p class="small" id="rtst" style="margin:6px 0 0"></p>';(fbEl.firstChild?fbEl.firstChild.after(rt):fbEl.prepend(rt));
+      const ri=document.getElementById('retype'),rs=document.getElementById('rtst');setTimeout(()=>ri.focus({preventScroll:true}),60);
+      ri.oninput=()=>{const good=norm(ri.value)===norm(right);nx.disabled=!good;rs.textContent=good?'✓ Correct. Tap Next.':'';rs.style.color=good?'var(--ok, #1a7f37)':'';if(good){ri.disabled=true;nx.focus({preventScroll:true})}};
+      ri.onkeydown=e=>{if(e.key==='Enter'&&!nx.disabled)nx.click()}}setTimeout(()=>fbEl.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
   };
 }
 function secSummary(s){
