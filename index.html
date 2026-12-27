@@ -1064,7 +1064,7 @@ function header(){
   document.getElementById('wk').innerHTML=wk.join('');
   document.getElementById('revn').textContent=Object.keys(S.missed).length;
   {const sc=score(set),tt=total(set),an=scored.reduce((n,k)=>n+set.sec[k].ans.length,0);document.getElementById('tscore').textContent=sc+'/'+tt;document.getElementById('tscl').textContent=(practice?'practice':dayKey===today?'today':fmtDay(dayKey))+(an<tt?' · '+an+' answered':' · final');}
-  tabsEl.innerHTML=SECS.filter(([s])=>!(practice&&practice.only)||s===practice.only).map(([s,en,ar])=>{const fin=secDone(set,s);let sub;
+  tabsEl.innerHTML=SECS.filter(([s])=>(!(practice&&practice.only)||s===practice.only)&&!(practice&&practice.weak&&(s==='k'||!set.sec[s].items.length))).map(([s,en,ar])=>{const fin=secDone(set,s);let sub;
     if(s==='k')sub=fin?'Done':'2 tasks';else{const a=set.sec[s].ans;sub=fin?a.filter(x=>x.ok).length+' / '+set.sec[s].items.length:a.length+' of '+set.sec[s].items.length}
     const dots=s==='k'?'':'<div class="dots">'+set.sec[s].items.map((_,i)=>{const a=set.sec[s].ans[i];return'<span class="dot '+(a?(a.ok?'r':a.fixed?'f':'w'):'')+'"></span>'}).join('')+'</div>';
     return'<button class="tab'+(view===s?' on':'')+(fin?' fin':'')+'" data-s="'+s+'">'+en+'<small>'+sub+'</small>'+dots+'</button>'}).join('');
@@ -1276,6 +1276,66 @@ function speaking(){
   document.getElementById('fin').onclick=()=>{if(!secDone(set,'k')){if(spoke()){set.k.talk=1;save()}else{const f=document.getElementById('f2');f.innerHTML='<div class="fb info"><strong>Speak first to finish this section</strong>Read sentence 1 out loud (at least half the words recognised), or answer question 2 with 15 words or more.<div class="ar" lang="ar">عشان ينحسب القسم: اقرأ الجملة الأولى بصوت عالي، أو جاوب السؤال الثاني بـ 15 كلمة على الأقل.</div><div class="row" style="margin-top:10px"><button class="btn ghost" id="skipk">Skip for now (not counted)</button></div></div>';document.getElementById('skipk').onclick=nextView;f.scrollIntoView({behavior:'smooth',block:'nearest'});return}}nextView()};
 }
 const handlers={};
+
+const TOPICS=[
+ ['cond','Conditionals (if… would)','الجمل الشرطية',/\bif\b[^.]*\bwould\b|conditional|would have|\bif\b[^.]*\bwill\b|i wish/],
+ ['used','Used to','used to',/used to/],
+ ['pp','Present perfect (have done)','المضارع التام',/present perfect|past participle|how long has|how long have|\bsince\b|\byet\b|\bever\b|have never|has never/],
+ ['past','Past simple','الماضي البسيط',/past simple|\bago\b|yesterday|didn't|\bdid\b|irregular|last (week|night|year|month)|past →|→ (woke|went|drank|drove|ate|made)/],
+ ['ger','Verb + -ing / to + verb','الفعل + ing أو to',/gerund|infinitive|\+ -ing|\+ ing|-ing\b|enjoy|want \+ to|\+ to \+ verb|to \+ base/],
+ ['third','He / she + verb-s','فعل he / she مع s',/he \/ she|he\/she|third|verb \+ s|\+ s in|with he|does he|does she|doesn't|نضيف s/],
+ ['modal','Modals (can, should, must)','can / should / must',/modal|after can|can't|should|must|\bcould\b/],
+ ['prep','Prepositions','حروف الجر',/preposition|\b(in|on|at|to|with|for|about|from|of) \+|adapt to|interested in|get along with|go to|abroad|depend/],
+ ['art','Articles (a, an, the)','أدوات التعريف والتنكير',/article|"the"|\ba \/ an\b|no "a"|with no "the"|\ban \+|\ba \+/],
+ ['be','I am / I + verb','am / is / are مع الفعل',/remove "am"|i \+ verb|no am|"be"|adjective after/],
+];
+function topicOf(b){
+  if(b.sec==='s')return['spell','Spelling','الإملاء'];
+  if(b.type==='dict')return['dict','Dictation (listen and type)','الإملاء السمعي'];
+  if(b.sec==='l')return['listen','Listening','الاستماع'];
+  if(b.sec==='r')return['read','Reading','القراءة'];
+  if(b.sec==='b'){if(b.k==='ask'||b.k==='yn'||b.k==='qorder')return['ques','Making questions','تكوين الأسئلة'];if(b.k==='neg')return['neg','Negative sentences','النفي'];if(b.k==='join')return['join','Joining sentences','ربط الجمل'];return['order','Word order','ترتيب الكلمات']}
+  if(b.cat==='Idioms')return['idiom','Idioms and expressions','التعابير'];
+  if(b.cat==='Vocabulary')return['vocab','Vocabulary','الكلمات'];
+  if(b.cat==='Phrases')return['phrase','Everyday phrases','جمل الحياة اليومية'];
+  const t=((b.q||'')+' '+(b.e||'')+' '+(b.ar||'')).toLowerCase();
+  for(const[k,en,ar,re]of TOPICS)if(re.test(t))return[k,en,ar];
+  if(b.type==='order')return['order','Word order','ترتيب الكلمات'];
+  return['gram','Other grammar','قواعد أخرى'];
+}
+function stats(fromDaysAgo,toDaysAgo){const tp={},sec={};let n=0,ok=0;
+  for(let i=fromDaysAgo;i<toDaysAgo;i++){const d=new Date();d.setDate(d.getDate()-i);const day=S.days[key(d)];if(!day||!day.sec)continue;
+    for(const s of scored){const st=day.sec[s];if(!st||!st.items)continue;st.items.forEach((o,j)=>{const a=(st.ans||[])[j],b=ITEMS[o.id];if(!a||!b)return;const[k,en,ar]=topicOf(b);
+      (tp[k]=tp[k]||{k,en,ar,n:0,ok:0,ids:[]});tp[k].n++;if(a.ok)tp[k].ok++;else tp[k].ids.push(o.id);sec[s]=sec[s]||{n:0,ok:0};sec[s].n++;if(a.ok)sec[s].ok++;n++;if(a.ok)ok++})}}
+  return{tp,sec,n,ok}}
+const pc=(a,b)=>b?Math.round(a/b*100):null;
+function report(){
+  const now=stats(0,14),wk=stats(0,7),prev=stats(7,14),td=stats(0,1);
+  const list=Object.values(now.tp).filter(t=>t.n>=3).map(t=>({...t,p:t.ok/t.n}));
+  const weak=weakTopics(now);
+  const strong=list.filter(t=>t.p>=.85&&t.n>=4).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,3);
+  const row=(t,c)=>'<li><b>'+esc(t.en)+'</b> · '+t.ok+'/'+t.n+' ('+Math.round(t.p*100)+'%)<span class="ar" lang="ar" style="display:block">'+esc(t.ar)+'</span></li>';
+  const a=pc(wk.ok,wk.n),b=pc(prev.ok,prev.n),t=pc(td.ok,td.n);
+  let prog='<p style="margin:4px 0">Today: <b>'+(t==null?'–':t+'%')+'</b> · Last 7 days: <b>'+(a==null?'–':a+'%')+'</b>'+(b!=null?' · The 7 days before: <b>'+b+'%</b> '+(a>b?'<span style="color:var(--ok,#1a7f37)">▲ +'+(a-b)+'</span>':a<b?'<span style="color:var(--bad,#c2410c)">▼ '+(a-b)+'</span>':'='):'')+'</p>';
+  const secs=scored.map(s=>{const x=wk.sec[s],y=prev.sec[s];if(!x)return'';const p1=pc(x.ok,x.n),p0=y?pc(y.ok,y.n):null;return'<span style="display:inline-block;margin:2px 10px 2px 0">'+SECS.find(z=>z[0]===s)[1]+' '+p1+'%'+(p0==null?'':p1>p0?' ▲':p1<p0?' ▼':' =')+'</span>'}).join('');
+  const best=Object.values(wk.sec).length?scored.filter(s=>wk.sec[s]&&prev.sec[s]&&pc(wk.sec[s].ok,wk.sec[s].n)>pc(prev.sec[s].ok,prev.sec[s].n)).map(s=>SECS.find(z=>z[0]===s)[1]):[];
+  return '<h2>Your report</h2><div class="fb info" style="margin-bottom:12px"><strong>Progress</strong>'+prog+'<p class="small" style="margin:4px 0">'+secs+'</p>'+(best.length?'<p style="margin:4px 0">You improved in: <b>'+best.join(', ')+'</b>. Well done!</p>':'')+'<div class="ar" lang="ar">مقارنة نتيجة آخر 7 أيام بالأسبوع اللي قبله. ▲ يعني تحسّنت.</div></div>'+
+   '<div class="fb bad" style="margin-bottom:12px"><strong>Weak points (last 14 days)</strong>'+(weak.length?'<ul class="mist" style="margin:6px 0">'+weak.map(row).join('')+'</ul>':'<p style="margin:4px 0">No clear weak points yet. Keep going!</p>')+'<div class="ar" lang="ar">نقاط الضعف: المواضيع اللي غلطت فيها أكثر بآخر أسبوعين.</div></div>'+
+   (strong.length?'<div class="fb ok" style="margin-bottom:12px"><strong>Strong points</strong><ul style="margin:6px 0;padding-inline-start:18px">'+strong.map(row).join('')+'</ul><div class="ar" lang="ar">نقاط القوة: المواضيع اللي صرت قوي فيها.</div></div>':'')+
+   (weak.length?'<div class="row"><button class="btn" id="weakq">Quick quiz on my weak points</button></div><p class="small" style="margin-top:6px">8 questions from your weak topics. Not counted in your score or streak.<span class="ar" lang="ar" style="display:block">امتحان سريع (8 أسئلة) على نقاط ضعفك، وما بينحسب من العلامة.</span></p>':'');
+}
+function weakTopics(now,noRead){return Object.values(now.tp).filter(t=>t.n>=3&&t.ok/t.n<.8&&!(noRead&&t.k==='read')).map(t=>({...t,p:t.ok/t.n})).sort((a,b)=>a.p-b.p||b.n-a.n).slice(0,3)}
+function weakQuiz(){
+  const now=stats(0,14);const weak=weakTopics(now,1);
+  const r=rng('w'+Date.now()),pick=[],used=new Set();
+  const add=id=>{if(pick.length<8&&ITEMS[id]&&!used.has(id)&&ITEMS[id].sec!=='r'){used.add(id);pick.push(id)}};
+  weak.forEach(t=>shuffle([...new Set(t.ids)],r).slice(0,3).forEach(add));
+  for(const t of weak){const pool=shuffle(Object.values(ITEMS).filter(b=>b.sec!=='r'&&topicOf(b)[0]===t.k),r);for(const b of pool){if(pick.length>=Math.min(8,(weak.indexOf(t)+1)*3))break;add(b.id)}}
+  shuffle(Object.keys(S.missed),r).forEach(add);
+  const set=makeSet(today+'-w'+Date.now());for(const s of scored)set.sec[s]={items:[],ans:[]};set.k={talk:1};
+  pick.forEach(id=>{const it=ITEMS[id],o={id};if(it.type==='order'||it.type==='dict')o.tiles=shuffle((it.type==='order'?it.data:it.sent).split(' '),r);if(Array.isArray(it.data))o.opts=shuffle(it.data.map((_,k)=>k),r);set.sec[it.sec].items.push(o)});
+  set.weak=1;practice=set;view=null;revAt=null;render();window.scrollTo(0,0);
+}
 function results(){
   const set=cur();if(scored.every(s=>secDone(set,s))&&!set.done){set.done=1;set.pct=score(set)/total(set);if(!practice)set.doneOn=key(new Date());save()}
   header();const n=score(set);
@@ -1290,9 +1350,10 @@ function results(){
    scored.map(s=>{const a=set.sec[s].ans.filter(x=>x.ok).length;return'<div class="bar"><span>'+SECS.find(x=>x[0]===s)[1]+'</span><div class="track"><i style="width:'+(a/set.sec[s].items.length*100)+'%"></i></div><span>'+a+'/'+set.sec[s].items.length+'</span></div>'}).join('')+
    '<div class="bar"><span>Speaking</span><div class="track"><i style="width:'+(set.k.score!=null?set.k.score*10:set.k.read||0)+'%"></i></div><span>'+(set.k.score!=null?set.k.score+'/10':set.k.read!=null?set.k.read+'%':'–')+'</span></div></div></div></div>'+
    (()=>{const f=scored.reduce((n,s)=>n+set.sec[s].ans.filter(x=>x.fixed).length,0);return f?'<p class="small">The score counts first tries. You fixed '+f+' more on your second try (yellow).</p>':''})()+(left.length?'<p class="fb info">Still to do: '+left.map(s=>SECS.find(x=>x[0]===s)[1]).join(', ')+'.</p>':'')+
-   (miss.length?'<h2>Your mistakes</h2><ul class="mist">'+miss.map(([b,a])=>'<li>'+esc(label(b))+'<br><span class="small">You said: '+esc(a.given||'(empty)')+(a.fixed?' · fixed on 2nd try ✓':a.second?' · 2nd try: '+esc(a.second):'')+'</span><br><span class="c">'+esc(rightOf(b))+'</span> <span class="small">'+esc(b.e)+'</span></li>').join('')+'</ul>':'<h2>No mistakes</h2>')+
+   (!practice&&!left.length?report():'')+(miss.length?'<h2>Your mistakes</h2><ul class="mist">'+miss.map(([b,a])=>'<li>'+esc(label(b))+'<br><span class="small">You said: '+esc(a.given||'(empty)')+(a.fixed?' · fixed on 2nd try ✓':a.second?' · 2nd try: '+esc(a.second):'')+'</span><br><span class="c">'+esc(rightOf(b))+'</span> <span class="small">'+esc(b.e)+'</span></li>').join('')+'</ul>':'<h2>No mistakes</h2>')+
    '<h2>Last 4 weeks</h2><div class="cal">'+cal.join('')+'</div><p class="small">Darker squares mean higher scores. Hover or tap a square to see the date.</p>'+
    '<div class="row"><button class="btn" id="more">Extra practice set</button>'+(practice?'<button class="btn ghost" id="back">Back to today</button>':'')+'</div>';
+  {const wq=document.getElementById('weakq');if(wq)wq.onclick=weakQuiz}
   document.getElementById('more').onclick=()=>{practice=makeSet(today+'-'+Date.now());view=null;render();window.scrollTo(0,0)};
   const bk=document.getElementById('back');if(bk)bk.onclick=()=>{practice=null;dayKey=today;view='end';render()};
 }
