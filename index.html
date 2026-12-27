@@ -1133,7 +1133,7 @@ function question(set,st,i){
   if(mode==='mc'||mode==='fix'){prompt=esc(b.q).replace(/&lt;mark&gt;/g,'<mark>').replace(/&lt;\/mark&gt;/g,'</mark>');body=opts()}
   if(mode==='fill'&&b.sec==='b'){prompt=b.q;body='<label class="small" for="fillin">'+(b.k==='ask'||b.k==='yn'?'Type the full question':'Type the full sentence')+'</label><br><input id="fillin" class="fill" style="width:100%" autocomplete="off" spellcheck="false">'}
   else if(mode==='fill'){prompt=esc(b.q);body='<label class="small" for="fillin">Type the missing word(s)</label><br><input id="fillin" class="fill" autocomplete="off" autocapitalize="off" spellcheck="false">'}
-  if(mode==='order'){prompt=b.type==='dict'?'Audio is not available here. Build the sentence:':esc(b.q);body='<div class="build" id="build" aria-label="Your sentence"></div><div class="tiles">'+it.tiles.map((w,k)=>'<button class="tile" data-k="'+k+'">'+esc(w)+'</button>').join('')+'</div><div class="row"><button class="btn ghost" id="undo">Undo</button></div>'}
+  if(mode==='order'){prompt=b.type==='dict'?'Audio is not available here. Build the sentence:':esc(b.q);body='<div class="build" id="build" aria-label="Your sentence"></div><div class="tiles">'+it.tiles.map((w,k)=>'<button class="tile" data-k="'+k+'">'+esc(w)+'</button>').join('')+'</div><p class="small" style="margin:6px 0 0">Tap a word to add it. In the box, drag a word to move it, or tap it to send it back.<span class="ar" lang="ar" style="display:block">اسحب الكلمة جوّا المربع عشان تغيّر مكانها، أو اضغط عليها عشان ترجع.</span></p><div class="row"><button class="btn ghost" id="undo">Undo</button></div>'}
   if(mode==='spell'){prompt='Listen and spell the word.';top='<div class="row tight"><button class="btn play" id="p1">Play word</button><button class="btn ghost" id="p2">Slowly</button></div><p class="small" id="ast" role="status"></p>';body='<input id="fillin" class="fill" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your spelling">'}
   if(mode==='spellmc'){prompt='Which spelling is correct?';body=opts()+'<p class="small">Example: '+esc(b.sent.replace(new RegExp(b.word,'i'),'_____'))+'</p>'}
   if(mode==='listen'){prompt=esc(b.q);top='<div class="row tight">'+(hasAudio()?'<button class="btn play" id="p1">Play audio</button><button class="btn ghost" id="p2">Slowly</button>':'')+'<button class="btn ghost" id="tx">'+(hasAudio()?'Show transcript':'Audio unavailable: read it')+'</button></div><p class="small" id="ast" role="status"></p><div id="script"></div>';body=opts()}
@@ -1154,7 +1154,7 @@ function question(set,st,i){
   if(p1)p1.onclick=()=>play(1);if(p2)p2.onclick=()=>play(.75);
   if(mode==='order'){
     const bd=document.getElementById('build'),tiles=[...card.querySelectorAll('.tile')];
-    const draw=()=>{bd.innerHTML=built.map(k=>'<span class="tile" style="cursor:default">'+esc(it.tiles[k])+'</span>').join('');tiles.forEach(t=>t.disabled=built.includes(+t.dataset.k));chk.disabled=built.length!==it.tiles.length};redraw=draw;
+    const draw=()=>{bd.innerHTML=built.map((k,j)=>'<span class="tile" data-i="'+j+'">'+esc(it.tiles[k])+'</span>').join('');tiles.forEach(t=>t.disabled=built.includes(+t.dataset.k));chk.disabled=built.length!==it.tiles.length;if(!chk.hidden&&window.dragSort)dragSort(bd,built,draw,j=>{built.splice(j,1);draw()})};redraw=draw;
     tiles.forEach(t=>t.onclick=()=>{built.push(+t.dataset.k);draw()});
     document.getElementById('undo').onclick=()=>{built.pop();draw()};
   }
@@ -1328,6 +1328,20 @@ Promise.all([use('db'),use('user')]).then(async([d,u])=>{
   }catch(e){syncState='Saved in this browser only.';archive()}
 });
 }
+</script>
+<script>
+window.dragSort=function(box,arr,onChange,onTap){
+  const kids=()=>[...box.querySelectorAll('[data-i]')];
+  kids().forEach(el=>{el.style.touchAction='none';el.style.cursor='grab';el.style.userSelect='none';el.style.webkitUserSelect='none';
+    el.onpointerdown=e=>{if(e.button>0)return;e.preventDefault();const from=+el.dataset.i,sx=e.clientX,sy=e.clientY;let ghost=null,to=from,mark=null;
+      const place=(x,y)=>{const ks=kids().filter(k=>k!==el);let idx=ks.length;for(let j=0;j<ks.length;j++){const r=ks[j].getBoundingClientRect();if(y<r.top-4)  {idx=j;break}if(y<=r.bottom+4&&x<r.left+r.width/2){idx=j;break}}
+        to=idx;if(!mark){mark=document.createElement('span');mark.style.cssText='width:3px;align-self:stretch;background:#2340d8;border-radius:2px;margin:0 -5px'}if(idx<ks.length)ks[idx].before(mark);else (ks.length?ks[ks.length-1].after(mark):box.append(mark))};
+      const mv=ev=>{if(!ghost){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;const r=el.getBoundingClientRect();ghost=el.cloneNode(true);ghost.style.cssText+=';position:fixed;z-index:9999;pointer-events:none;opacity:.9;box-shadow:0 6px 18px rgba(0,0,0,.3);width:'+r.width+'px;left:0;top:0';ghost.dataset.ox=sx-r.left;ghost.dataset.oy=sy-r.top;document.body.append(ghost);el.style.opacity='.3'}
+        ghost.style.transform='translate('+(ev.clientX-ghost.dataset.ox)+'px,'+(ev.clientY-ghost.dataset.oy)+'px)';place(ev.clientX,ev.clientY)};
+      const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+        if(!ghost){if(onTap)onTap(from);return}ghost.remove();if(mark)mark.remove();el.style.opacity='';
+        const v=arr.splice(from,1)[0];arr.splice(to,0,v);onChange()};
+      addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}})};
 </script>
 <script src="ielts.js"></script>
 <script src="toefl.js"></script>
