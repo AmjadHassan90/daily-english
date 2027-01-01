@@ -1385,11 +1385,19 @@ const GLOSS={"hit the books":"study hard, usually before an exam","couch potato"
  document.addEventListener('mouseover',e=>{if(!matchMedia('(hover: hover)').matches)return;const el=e.target.closest&&e.target.closest('.vw');if(el)show(el)});
  document.addEventListener('mouseout',e=>{if(!matchMedia('(hover: hover)').matches)return;const el=e.target.closest&&e.target.closest('.vw');const to=e.relatedTarget;if(el&&!(to&&(el.contains(to)||(pop&&pop.contains(to)))))setTimeout(()=>{if(pop&&!pop.matches(':hover')&&!(cur&&cur.matches(':hover')))hide()},250)});
  window.addEventListener('scroll',hide,{passive:true});
- document.addEventListener('click',e=>{const bt=e.target.closest&&e.target.closest('.psay');if(!bt)return;e.preventDefault();const i=bt.dataset.p;
-  if(bt.dataset.on){AU.pause();delete bt.dataset.on;bt.textContent='🔊 Listen to the passage';return}
-  document.querySelectorAll('.psay[data-on]').forEach(x=>{delete x.dataset.on;x.textContent='🔊 Listen to the passage'});
-  playFile('p'+i,1,()=>say(PASS[i][1],{rate:.9}));bt.dataset.on=1;bt.textContent='⏸ Stop';
-  const end=()=>{delete bt.dataset.on;bt.textContent='🔊 Listen to the passage'};setTimeout(()=>{AU.addEventListener('ended',end,{once:true});AU.addEventListener('pause',end,{once:true})},300)});
+ const PPOS={},LBL='🔊 Listen to the passage';
+ const reset=bt=>{delete bt.dataset.on;const n=bt.dataset.p;bt.textContent=PPOS[n]>0?'▶ Continue':LBL;const r=bt.nextElementSibling;if(r&&r.classList.contains('prst'))r.hidden=!(PPOS[n]>0)};
+ document.addEventListener('click',e=>{const rs=e.target.closest&&e.target.closest('.prst');if(rs){e.preventDefault();const bt=rs.previousElementSibling;PPOS[bt.dataset.p]=0;if(bt.dataset.on){AU.pause()}reset(bt);bt.click();return}
+  const bt=e.target.closest&&e.target.closest('.psay');if(!bt)return;e.preventDefault();const i=bt.dataset.p;
+  if(!bt.nextElementSibling||!bt.nextElementSibling.classList.contains('prst')){const r=document.createElement('button');r.type='button';r.className='psay prst';r.textContent='⏮ Start again';r.hidden=true;r.style.marginLeft='6px';bt.after(r)}
+  if(bt.dataset.on){PPOS[i]=AU.currentTime;AU.pause();return}
+  document.querySelectorAll('.psay[data-on]').forEach(x=>{PPOS[x.dataset.p]=AU.currentTime;reset(x)});
+  const from=PPOS[i]||0;
+  try{AU.pause();AU.onerror=()=>{reset(bt);say(PASS[i][1],{rate:.9})};AU.src='audio/p'+i+'.mp3';AU.playbackRate=1;
+   const go=()=>{if(from>0)AU.currentTime=Math.max(0,from-0.6);const pr=AU.play();if(pr)pr.catch(()=>reset(bt))};
+   if(from>0)AU.addEventListener('loadedmetadata',go,{once:true});else go()}catch(err){say(PASS[i][1],{rate:.9})}
+  bt.dataset.on=1;bt.textContent='⏸ Pause';const r=bt.nextElementSibling;if(r)r.hidden=false;
+  setTimeout(()=>{const end=()=>{AU.removeEventListener('pause',pz);PPOS[i]=0;reset(bt)};const pz=()=>{AU.removeEventListener('ended',end);if(bt.dataset.on){PPOS[i]=AU.currentTime;reset(bt)}};AU.addEventListener('ended',end,{once:true});AU.addEventListener('pause',pz,{once:true})},300)});
 })();
 const hiText=s=>{let h=esc(s);VOC.forEach(w=>{h=h.replace(new RegExp('\\b('+w+')\\b','gi'),'<b class="vw">$1</b>')});return h};
 const lbl=b=>b.type==='spell'?'Spell the word you hear':b.type==='dict'?'Type the sentence you hear':b.q.replace(/<\/?(mark|b)>/g,'');
